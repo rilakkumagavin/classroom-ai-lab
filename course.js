@@ -37,6 +37,7 @@ const lessons=[
 ['記錄減量成效','整理證據與教學分享','究竟省下了多少時間？','用同一組測試條件比較紙本和系統。把觀察、推論與尚未測量的項目分開，才有辦法把這堂課分享給下一位老師。',[
 '請同一人用紙本與模擬教室處理同一組四人情境。從開始核對到出席與未交名單正確為止，含更正時間。記下兩次秒數與錯誤筆數，建置時間另列。',
 '計算（原秒數－新秒數）÷ 原秒數 × 100%。標明是模擬測試，不能直接推算全校成效。若新方法較慢，找出最耗時的一步。',
+'記下導師核對後的處理方式。例如 02 忘記掃碼，確認人在教室後更正紀錄。04 未交國語，先私下詢問是否遇到困難。不要只憑未交紀錄推斷原因。記錄成效時，只寫實際做過的事。',
 '整理工作痛點、實際提示詞與模型版本、AI 回覆、教師修正、計時結果。分享前移除可辨識資料、帳號、網址列及可用的 QR 碼。',
 '以三分鐘短片為例：前 20 秒展示重複核對的問題，接著 40 秒看提示詞，80 秒示範更正與儲存，最後 40 秒呈現實測和限制。'],
 '讓另一位老師只看講義，用自己的測試檔重做一次，記下需要補充的步驟。',
@@ -74,10 +75,10 @@ render();
 $('desk').onchange=()=>{rows=Array.from($('desk').children,d=>[d.querySelector('select').value,d.querySelector('input').checked]);stats();$('feedback').textContent='尚未儲存'};
 $('check').onclick=()=>{
  const wrong=rows.flatMap(([s,h],i)=>[s!==(i===2?'請假':'到校')?'0'+(i+1)+' 出席':'',h!==(i!==3)?'0'+(i+1)+' 國語':''].filter(Boolean));
- $('feedback').textContent=wrong.length?'再核對一下：'+wrong.join('、')+'。03 已請假，也已交作業。':'全部正確！到校 3 人，請假 1 人，04 的國語待補。'+(store('class',rows)?'已存到此瀏覽器。':'目前無法儲存。');
+ $('feedback').textContent=wrong.length?'再核對一下：'+wrong.join('、')+'。03 已請假，也已交作業。':'核對完成！到校 3 人，請假 1 人。02 已更正。04 尚未交國語，可以私下問：「今天的國語作業有哪一部分需要幫忙嗎？」'+(store('class',rows)?'已存到此瀏覽器。':'目前無法儲存。');
 };
 $('reset').onclick=()=>{rows=initial();store('class',rows);render();$('feedback').textContent='已還原練習情境'};
 $('notes').onclick=()=>{
  const a=document.createElement('a');a.download='班務實驗室.txt';
- a.href=URL.createObjectURL(new Blob(['\ufeff班務實驗室｜用 AI 打造學生打卡系統\nhttps://rilakkumagavin.github.io/classroom-ai-lab/\n',...lessons.map(([t,s,h,p,steps,test,q],i)=>['',i+1+'. '+t,h,p,...steps.map((x,j)=>(j+1)+'. '+x.replace(/<[^>]*>/g,'')),'練習指令',q,'自我檢查',test,''].join('\n'))],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ a.href=URL.createObjectURL(new Blob(['\ufeffA 組｜班級經營・班務實驗室｜用 AI 打造學生打卡系統\nhttps://rilakkumagavin.github.io/classroom-ai-lab/\n',...lessons.map(([t,s,h,p,steps,test,q],i)=>['',i+1+'. '+t,h,p,...steps.map((x,j)=>(j+1)+'. '+x.replace(/<[^>]*>/g,'')),'練習指令',q,'自我檢查',test,''].join('\n'))],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
