@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 AI 打造學生打卡系統｜班務實驗室</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a class="brand" href="#"><span>✓</span> 班務實驗室</a><a href="#map">課程地圖</a><a href="#lab">模擬教室</a><a href="#kit">教材下載</a><a class="git" href="https://github.com/rilakkumagavin/classroom-ai-lab">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div><small>✦　教師實作課　 /　 AI 協作開發</small>
+<h1>用 AI 打造<br><em>學生打卡系統</em></h1>
+<p>從早自習的一張點名表出發，練習把班務需求說給 AI 聽，親手做出能點名、收作業的小工具。</p>
+<a class="primary" href="#lesson" id="start">開始第一課　→</a> <a class="outline" href="#lab">試玩模擬教室</a></div>
+<svg viewBox="0 0 540 390" role="img" aria-label="小雞老師拿著鉛筆，在黑板上核對出席與作業">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#fff" opacity=".15"/></pattern></defs>
+<ellipse cx="277" cy="351" rx="245" ry="17" fill="#bee2d5"/>
+<g stroke="#183b3b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#efa968" d="M118 248L81 350H99L139 248M395 248L423 350H441L417 248"/>
+<g transform="rotate(-3 260 180)">
+<rect x="53" y="49" width="409" height="242" rx="13" fill="#ffc681"/>
+<rect x="65" y="61" width="385" height="216" rx="6" fill="#11645b"/><path fill="url(#grid)" stroke="none" d="M67 63H448V275H67z"/>
+<g fill="#fff9df" stroke="none" font-size="18" font-weight="bold"><text x="99" y="105" font-size="24">早安，今天到齊了嗎？</text><text x="102" y="149">座號　　 到校　　 國語</text><text x="110" y="191">01</text><text x="110" y="232">02</text></g>
+<path d="M96 117h274M94 161h251" stroke="#fff" opacity=".65" stroke-width="2"/>
+<path d="M195 181l8 8 16-18m60 10 8 8 16-18m-108 52 8 8 16-18" stroke="#ffe077" fill="none" stroke-width="6"/><circle cx="291" cy="222" r="10" stroke="white" fill="none"/>
+<rect x="45" y="277" width="425" height="16" fill="#ffb770" rx="6"/><rect x="119" y="266" width="39" height="10" rx="4" fill="white"/>
+</g>
+<path d="M426 42l3-19m18 30 17-20m-4 38 20-5M34 149l-19-8m18 29-20 5" stroke="#168276"/>
+<path fill="#ffcf40" d="M371 213Q364 162 414 156L405 140Q424 135 430 153Q450 130 458 146L446 160Q494 171 493 233Q532 336 431 336Q327 337 371 213Z"/>
+<path fill="#fff5ca" stroke="none" d="M368 309Q364 237 412 241T466 326Q396 344 368 309"/>
+<path d="M398 335l-6 13h-14m70-13 6 13h13" fill="none"/>
+<path d="M386 203v6m54-6v6" stroke-width="8"/>
+<path d="M396 220q11-14 25 0-13 15-25 0" fill="#ff8653"/>
+<path d="M372 221h10m64 0h12" stroke="#ff9472" stroke-width="8"/>
+<path fill="#ffcf40" d="M463 257q28 12 4 37-23 8-24-18"/>
+<g transform="rotate(-39 340 238)"><path d="M330 145l10-32 11 32v156h-21z" fill="#ff9961"/><path fill="#fff2ce" d="M330 145l10-32 11 32z"/><path fill="#ff7888" d="M330 282h21v21h-21z"/></g>
+<path fill="#ffcf40" d="M388 249q-37-29-46-4-2 24 35 30"/>
+<path fill="#fffdf4" d="M39 311h127v35H39q-20-14 0-35"/><path d="M40 313h116v13H40z" fill="#ff8767"/><path d="M60 295h100q20 8 0 17H60z" fill="#8ad7cd"/>
+<path d="M503 104l6 16 14 5-14 6-6 17-6-17-15-6 15-5zM47 29l5 12 12 4-12 5-5 12-5-12-12-5 12-4z" fill="#ffda57"/>
+</g></svg></section>
+<section id="map"><div class="row"><h2>課程地圖</h2><span id="progress"></span></div><div id="cards"></div></section>
+<article id="lesson"></article>
+<section id="lab"><small>INTERACTIVE LAB　 /　 純前端練習</small><h2>模擬教室</h2>
+<p>今天只收國語。01、04 已掃碼，03 已請假。老師確認 02 忘了掃碼，人在教室，只有 04 沒交國語。請修正出席、登記作業，再核對結果。</p>
+<div id="stats"></div><div id="desk"></div>
+<button id="check" class="primary">核對並儲存</button> <button id="reset">重新練習</button><p id="feedback" role="status"></p>
+</section>
+<section id="kit"><h2>帶走這堂課</h2><p>教學版只使用四個虛構座號。下載檔案後，依第三課建立自己的測試副本。</p>
+<a download href="Code.gs">↓　後端 Code.gs</a> <a download href="Index.html.txt">↓　前端 Index.html.txt</a> <button id="notes">↓　六課講義與提示詞</button></section>
+</main><footer>班務實驗室　 /　 教師 AI 協作實作課　 ·　 練習進度只存在這個瀏覽器</footer>
+<script src="course.js"></script></html>
