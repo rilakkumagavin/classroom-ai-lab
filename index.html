@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用 AI 打造學生打卡系統｜班務實驗室</title>
-<link rel="stylesheet" href="style.css">
-<header><nav><a class="brand" href="#"><span>✓</span> 班務實驗室</a><a href="#map">課程地圖</a><a href="#lab">模擬教室</a><a href="#kit">教材下載</a><a class="git" href="https://github.com/rilakkumagavin/classroom-ai-lab">GitHub ↗</a></nav></header>
+<link rel="stylesheet" href="style.css?v=61">
+<header><nav><a class="brand" href="#"><span>✓</span> 班務實驗室</a><a href="#map">課程地圖</a><a href="#lab">教室體驗</a><a href="#kit">教材下載</a><a class="git" href="https://github.com/rilakkumagavin/classroom-ai-lab">GitHub ↗</a></nav></header>
 <main>
 <section class="hero"><div><small>✦　A 組｜班級經營　 /　 導師實作課</small>
 <h1>用 AI 打造<br><em>學生打卡系統</em></h1>
-<p>跟著導師走過一次早自習，用 AI 做出點名與收作業工具，練習分辨哪些紀錄要更正、哪些孩子需要關心。</p>
-<a class="primary" href="#lesson" id="start">開始第一課　→</a> <a class="outline" href="#lab">試玩模擬教室</a></div>
+<p>從空白試算表建置第 61 版，帶著全班孵化小怪獸。跟著 15 堂課完成打卡、作業黑板、分組抽籤與班級統計。</p>
+<a class="primary" href="#lesson-1" id="start">開始第一課　→</a> <a class="outline" href="#lab">體驗原版黑板</a> <a class="pack" href="#kit">↓ 完整建置包</a></div>
 <svg viewBox="0 0 540 390" role="img" aria-label="小雞老師拿著鉛筆，在黑板上核對出席與作業">
 <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#fff" opacity=".15"/></pattern></defs>
 <ellipse cx="277" cy="351" rx="245" ry="17" fill="#bee2d5"/>
@@ -36,12 +36,15 @@
 </g></svg></section>
 <section id="map"><div class="row"><h2>課程地圖</h2><span id="progress"></span></div><div id="cards"></div></section>
 <article id="lesson"></article>
-<section id="lab"><small>INTERACTIVE LAB　 /　 純前端練習</small><h2>模擬教室</h2>
-<p>今天只收國語。01、04 已掃碼，03 已請假。老師確認 02 忘了掃碼，人在教室，只有 04 沒交國語。請修正出席、登記作業，再核對結果。</p>
-<div id="stats"></div><div id="desk"></div>
-<button id="check" class="primary">核對並儲存</button> <button id="reset">重新練習</button><p id="feedback" role="status"></p>
+<section id="lab"><small>第 61 版　 /　 互動教室</small><h2>先在教室裡試一輪</h2>
+<p>開啟全黑板，從底部切換粉筆時鐘、考試沙漏、分組、抽籤與加分。建議橫向或電腦全螢幕操作。這裡沿用原版介面，搭配 12 位虛構學生與模擬後端。各視窗獨立，不寫入試算表，重新載入會重設出席與積分。</p>
+<div id="modes"><a class="primary" target="_blank" rel="noopener" href="classroom.html?mode=board">全黑板與工具 ↗</a><a class="primary" target="_blank" rel="noopener" href="classroom.html?mode=boardroll">黑板＋點名 ↗</a><a class="primary" target="_blank" rel="noopener" href="classroom.html?mode=roll">點名板 ↗</a><a class="primary" target="_blank" rel="noopener" href="classroom.html?mode=checkin">姓名打卡 ↗</a><a class="primary" target="_blank" rel="noopener" href="classroom.html?mode=stats">統計看板 ↗</a></div>
+<div class="petbox"><div id="pet"></div><div><small>小怪獸養成　 /　 原版五階段</small><h2 aria-live="polite" id="stage"></h2>
+<label>座號 <select id="seat"><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select></label>　<label>能量 <input type="range" id="score" min="0" max="110" value="100"></label><div id="milestones"></div></div></div>
 </section>
-<section id="kit"><h2>帶走這堂課</h2><p>教學版只使用四個虛構座號。下載檔案後，依第三課建立自己的測試副本。</p>
-<a download href="Code.gs">↓　後端 Code.gs</a> <a download href="Index.html.txt">↓　前端 Index.html.txt</a> <button id="notes">↓　六課講義與提示詞</button></section>
-</main><footer>班務實驗室　 /　 教師 AI 協作實作課　 ·　 練習進度只存在這個瀏覽器</footer>
-<script src="course.js"></script></html>
+<section id="kit"><small>APP VERSION 61　 /　 A 組・班級經營</small><h2>建置自己的學生打卡系統</h2><p>下載後先讀 GUIDE.txt，將 main 六個檔案裝入試算表的 Apps Script。免登入 QR 使用同一套檔案另設專案。跨機構登入才需要 bridge。原校網址與金鑰已移除，預設只有部署者具教師權限。</p>
+<a download href="classroom-v61.zip" class="primary">↓ 第 61 版完整建置包</a> <a download href="v61/GUIDE.txt">↓ 15 課講義與提示詞</a> <a download href="v61/roster.txt">↓ 練習名單</a>
+<div id="source"><h3>逐檔複製到 Apps Script</h3><label>主專案檔案 <select id="file"></select></label> <button id="copyfile">複製整份檔案</button>
+<pre tabindex="0" id="code"></pre></div></section>
+</main><footer>班務實驗室　 /　 教師 AI 協作實作課　 ·　 進度只存於此瀏覽器</footer>
+<script src="fx61.js"></script><script src="lessons.js"></script><script src="course.js?v=61"></script></html>

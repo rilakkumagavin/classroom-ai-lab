@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<?!= include('FX') ?>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  [hidden]{display:none!important}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .cls{font-weight:900;font-size:22px}
+  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+  .sub{color:var(--muted);font-weight:700;margin-top:2px}
+  .card{background:#fff;border-radius:22px;padding:18px;margin-top:16px;box-shadow:0 4px 18px rgba(43,35,80,.06)}
+  .notice{text-align:center;padding:30px 18px}
+  .notice .e{font-size:48px}
+  .notice h2{margin:8px 0}
+  .hint{font-weight:900;color:var(--brand-d);margin:14px 0 4px}
+  .win{color:var(--muted);font-size:14px;font-weight:700}
+  .win.warn{color:var(--bad);font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
+  .tile{border:0;background:#fff;border-radius:18px;padding:14px 8px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;
+        box-shadow:0 5px 0 #e3ddf5,0 8px 18px rgba(43,35,80,.06)}
+  .tile:active{transform:translateY(3px)}
+  .tile .seat{font-size:14px;color:var(--muted);font-weight:700}
+  .tile .nm{font-size:24px;font-weight:900;letter-spacing:1px}
+  .tile .stt{margin-top:6px;font-size:13px;font-weight:900;border-radius:9px;padding:2px 0;background:#f1eef9;color:var(--muted)}
+  .tile:disabled{cursor:not-allowed;opacity:.75}
+  .tile.ok{background:#f3fdf6;box-shadow:0 5px 0 #c7ecd3} .tile.ok .stt{background:#16a34a;color:#fff}
+  .tile.leave{background:var(--leave-l)} .tile.leave .stt{background:var(--leave);color:#fff}
+  .done{text-align:center;padding:30px 18px}
+  .done .badge{display:inline-block;font-size:24px;font-weight:900;padding:8px 20px;border-radius:14px;border:3px solid var(--ok);color:var(--ok);transform:rotate(-4deg)}
+  .done .who{font-size:30px;font-weight:900;margin:14px 0 4px}
+  /* 免登入教室螢幕 */
+  body.disp .wrap{max-width:1500px}
+  .dispGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:start;margin-top:14px}
+  .qrCard{background:#fff;border-radius:24px;padding:22px;text-align:center;box-shadow:0 4px 18px rgba(43,35,80,.07)}
+  .qrCard h2{margin:0 0 6px;font-size:26px}
+  .qrImg svg{width:min(100%,520px);height:auto;display:block;margin:10px auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;box-shadow:0 2px 8px rgba(43,35,80,.06)}
+  .chip b{font-size:19px;margin-left:4px}
+  .disp .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .disp .tile{cursor:default}
+  .fsBtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
+  @media (max-width:900px){ .dispGrid{grid-template-columns:1fr} }
+  .modal{position:fixed;inset:0;background:rgba(43,35,80,.55);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:45;padding:16px}
+  .modal .box{background:#fff;border-radius:26px;padding:24px;width:min(420px,100%);text-align:center;box-shadow:0 30px 80px rgba(43,35,80,.35)}
+  .modal h2{margin:4px 0 6px;font-size:30px}
+  .modal .q{color:var(--muted);font-weight:700}
+  .modal .btns{display:flex;gap:10px;margin-top:18px}
+  .modal .btns button{flex:1;border:0;border-radius:16px;padding:16px;font-size:20px;font-weight:900;cursor:pointer}
+  .modal .yes{background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-d)}
+  .modal .no{background:#f1eef9;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><div class="cls" id="cls">掃碼打卡</div><div class="sub" id="date"></div></div><div class="clock" id="clock"></div></header>
+  <main id="main"><div class="card notice"><div class="e">⏳</div><h2>讀取中…</h2></div></main>
+  <footer class="credit" style="text-align:center;color:#9a93b5;font-size:12px;font-weight:700;margin:26px 0 8px;letter-spacing:.5px">設計者：青溪國小資訊組 Gavin Huang</footer>
+</div>
+<script>
+var CLASS_ID = '<?= classId ?>';
+var K = '<?= k ?>';
+var DKEY = '<?= d ?>';   // 免登入教室螢幕
+var INIT = <?!= initJson ?>;
+var esc = FX.esc, D = null, busy = false, modalOpen = false;
+function $(id){ return document.getElementById(id); }
+function tick(){ $('clock').textContent = new Date().toLocaleTimeString('zh-TW', { hour12:false, timeZone:'Asia/Taipei', hour:'2-digit', minute:'2-digit' }); }
+setInterval(tick, 1000); tick();
+
+/* 同一台裝置當天只能打卡一次（記在這台裝置的瀏覽器） */
+function lockKey(){ return 'qrDone|' + CLASS_ID + '|' + (D ? D.today : ''); }
+function getLock(){ try { return JSON.parse(localStorage.getItem(lockKey()) || 'null'); } catch(e){ return null; } }
+function setLock(v){ try { localStorage.setItem(lockKey(), JSON.stringify(v)); } catch(e){} }
+
+function load(){
+  if (busy || modalOpen) return;
+  var run = google.script.run.withSuccessHandler(render).withFailureHandler(showErr);
+  if (DKEY) run.getQrDisplay(CLASS_ID, DKEY); else run.getQrData(CLASS_ID, K);
+}
+function showErr(e){
+  var m = FX.errMsg(e);
+  if (m.indexOf('DISPLAY_KEY') >= 0){
+    $('main').innerHTML = '<div class="card notice"><div class="e">🖥️</div><h2>教室螢幕網址不正確</h2><p>請到老師後台「🖥 教室畫面 → QR Code 點名（免登入教室螢幕）」重新複製網址。</p></div>';
+    return;
+  }
+  if (m.indexOf('QR_EXPIRED') >= 0){
+    $('main').innerHTML = '<div class="card notice"><div class="e">🔳</div><h2>QR Code 已過期</h2><p>請重新掃描教室螢幕上今天的 QR Code。</p></div>';
+    return;
+  }
+  $('main').innerHTML = '<div class="card notice"><div class="e">😵</div><h2>讀取失敗</h2><p>' + esc(m) + '</p></div>';
+}
+function checked(s){ return s.status === '準時' || s.status === '遲到'; }
+
+function render(d){
+  D = d;
+  if (d.display){ renderDisplay(d); return; }
+  $('cls').textContent = d.className + ' 掃碼打卡';
+  $('date').textContent = FX.md(d.today);
+  var lock = getLock();
+  if (lock){
+    $('main').innerHTML = '<div class="card done"><div class="badge">今天已打卡</div><div class="who">' + esc(lock.seat + ' ' + lock.name) + '</div>' +
+      '<p class="win">' + esc(String(lock.time || '').slice(0, 5)) + ' 打卡・這台裝置今天已經打過卡，不能再幫其他同學打卡</p></div>';
+    return;
+  }
+  var h = '<div class="hint">👇 找到自己的名字點一下</div>' +
+    '<div class="win' + (d.window.ok ? '' : ' warn') + '">' + esc(d.window.ok ? '打卡時段 ' + d.window.open + '–' + d.window.close : d.window.msg) + '</div>' +
+    '<div class="grid">' + d.students.map(function(s){
+      var st = checked(s) ? '✓ 已打卡' : (s.status === '請假' ? '請假' : '未打卡');
+      var cls = checked(s) ? 'ok' : (s.status === '請假' ? 'leave' : '');
+      var off = checked(s) || s.status === '請假' || !d.window.ok;
+      return '<button class="tile ' + cls + '" data-seat="' + esc(s.seat) + '"' + (off ? ' disabled' : '') + ' aria-label="' + esc(s.seat + ' ' + s.name + '，' + st) + '">' +
+             '<div class="seat">' + esc(s.seat) + '</div><div class="nm">' + esc(s.name) + '</div><div class="stt">' + st + '</div></button>';
+    }).join('') + '</div>';
+  $('main').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.tile[data-seat]'), function(b){ b.onclick = function(){ ask(b.dataset.seat); }; });
+}
+
+function ask(seat){
+  var s = D.students.filter(function(x){ return x.seat === seat; })[0];
+  if (!s || busy) return;
+  openModal('<div class="box" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="q">你是</div><h2 id="mT">' + esc(s.seat + ' ' + s.name) + '</h2><div class="q">嗎？打卡後這台裝置今天就不能再打卡。</div>' +
+    '<div class="btns"><button class="no" id="mNo">不是</button><button class="yes" id="mYes">是，打卡</button></div></div>');
+  $('mNo').onclick = closeModal;
+  $('mYes').onclick = function(){
+    this.disabled = true; this.textContent = '打卡中…'; busy = true;
+    google.script.run.withSuccessHandler(function(r){
+      busy = false; closeModal();
+      setLock({ seat: r.seat, name: r.name, time: r.time });
+      FX.celebrate({ status: r.status, seat: r.seat, name: r.name, order: r.order, added: r.added, total: r.total, already: false, time: r.time },
+        { hideLateLabel: true, onClose: function(){ render(r.data); } });
+      render(r.data);
+    }).withFailureHandler(function(e){ busy = false; closeModal(); FX.toast(FX.errMsg(e), true); load(); })
+      .qrCheckIn(CLASS_ID, K, seat);
+  };
+}
+/* 免登入教室螢幕：左邊當天 QR Code，右邊即時名單（只看不改） */
+var drawn = '';
+function renderDisplay(d){
+  document.body.classList.add('disp');
+  $('cls').textContent = d.className + ' QR Code 點名';
+  $('date').textContent = FX.md(d.today);
+  var S = d.students, done = S.filter(checked), leave = S.filter(function(s){ return s.status === '請假'; });
+  var wait = S.filter(function(s){ return !checked(s) && s.status !== '請假'; });
+  if (drawn !== d.qrUrl || !$('qrImg')){
+    $('main').innerHTML = '<div class="dispGrid"><div class="qrCard"><h2>📱 掃描打卡</h2><div class="hint">用平板或手機掃描，點自己的名字（不用登入）</div>' +
+      '<div class="qrImg" id="qrImg"></div><div class="win" id="dWin"></div>' +
+      '<p><button class="fsBtn" id="dFs">⛶ 全螢幕</button></p></div><div id="dList"></div></div>';
+    if (window.qrcode && d.qrUrl){ var q = qrcode(0, 'M'); q.addData(d.qrUrl); q.make(); $('qrImg').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
+    else $('qrImg').innerHTML = '<p class="win">QR Code 產生失敗，請重新整理</p>';
+    $('dFs').onclick = function(){ var el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen(); else if (document.exitFullscreen) document.exitFullscreen(); };
+    drawn = d.qrUrl;
+  }
+  $('dWin').textContent = FX.md(d.today) + ' 有效・每人只能打卡一次・' + (d.window.ok ? '打卡時段 ' + d.window.open + '–' + d.window.close : d.window.msg);
+  function chip(l, n){ return '<span class="chip">' + l + '<b>' + n + '</b></span>'; }
+  $('dList').innerHTML = '<div class="chips">' + chip('✅ 已打卡', done.length) + chip('⏳ 未打卡', wait.length) + chip('🏠 請假', leave.length) + chip('全班', S.length) + '</div>' +
+    '<div class="grid">' + S.map(function(s){
+      var st = checked(s) ? '✓ ' + String(s.time || '').slice(0, 5) : (s.status === '請假' ? '請假' : '未打卡');
+      return '<div class="tile ' + (checked(s) ? 'ok' : (s.status === '請假' ? 'leave' : '')) + '"><div class="seat">' + esc(s.seat) + '</div><div class="nm">' + esc(s.name) + '</div><div class="stt">' + st + '</div></div>';
+    }).join('') + '</div>';
+}
+
+function openModal(html){
+  closeModal(); modalOpen = true;
+  var m = document.createElement('div'); m.className = 'modal'; m.id = 'qModal'; m.innerHTML = html;
+  document.body.appendChild(m);
+}
+function closeModal(){ var m = $('qModal'); if (m) m.remove(); modalOpen = false; }
+
+if (INIT) render(INIT); else load();
+setInterval(function(){ if (DKEY) load(); else if (!getLock()) load(); }, DKEY ? 10000 : 20000);   // 教室螢幕每 10 秒、學生頁每 20 秒更新名單
+</script>
+</body>
+</html>

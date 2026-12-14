@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<?!= include('FX') ?>
+<style>
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);
+       border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .cls{font-size:22px;font-weight:900}
+  .sp{flex:1}
+  .top input[type=date]{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+  .top select{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);max-width:180px}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 13px;font-weight:700;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c9bdf7}
+  .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+  .scrWrap{position:relative}
+  .scrPanel{position:absolute;right:0;top:calc(100% + 8px);width:min(500px,94vw);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(43,35,80,.18);padding:10px;z-index:40;max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}
+  .scrPanel .hd{font-weight:900;padding:6px 8px 8px;color:var(--muted);font-size:13px}
+  .scrRow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--line)}
+  .scrRow .ic{font-size:24px;width:32px;text-align:center}
+  .scrRow .tx{flex:1;min-width:0}
+  .scrRow .tx b{display:block;font-size:15px}
+  .scrRow .tx small{color:var(--muted);font-size:12.5px}
+  .scrRow .scrAct{display:flex;gap:6px}
+  .scrRow .scrAct a,.scrRow .scrAct button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:700 13px 'Noto Sans TC',sans-serif;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+  .scrRow .scrAct a{background:var(--brand);border-color:var(--brand);color:#fff}
+  .scrRow.off{opacity:.45}
+  .scrRow.off .act a,.scrRow.off .act button{pointer-events:none}
+  .tabs{display:flex;gap:4px;padding:0 20px;background:rgba(255,255,255,.6);border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs button{border:0;background:none;padding:13px 14px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--brand);border-color:var(--brand)}
+  main{padding:18px 20px 170px;max-width:1280px;margin:0 auto}
+  .sec{display:none} .sec.on{display:block}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{background:#fff;border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:0 2px 10px rgba(43,35,80,.05);min-width:92px}
+  .chip b{display:block;font-size:26px;line-height:1.2}
+  .chip.ok b{color:var(--ok)} .chip.late b{color:var(--late)} .chip.leave b{color:var(--leave)} .chip.bad b{color:var(--bad)}
+  .absbox{margin-top:14px;background:#fff;border-radius:18px;padding:14px 16px;border-left:6px solid var(--bad)}
+  .absbox.all{border-color:var(--ok)}
+  .absbox h3{margin:0 0 8px;font-size:16px}
+  .absbox .p{display:inline-block;background:var(--bad-l);color:#991b1b;border-radius:10px;padding:4px 10px;margin:3px;font-weight:700}
+  .win{margin-top:10px;color:var(--muted);font-weight:700;font-size:14px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+  .tile{background:#fff;border:3px solid transparent;border-radius:20px;padding:12px 8px 10px;text-align:center;cursor:pointer;position:relative;
+        box-shadow:0 4px 0 #e6e0f6;user-select:none;transition:transform .08s}
+  .tile:active{transform:scale(.97)}
+  .tile.sel{border-color:var(--brand);background:#f5f1ff}
+  .tile .av{width:50px;height:50px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+  .tile .n{font-weight:900;font-size:17px}
+  .tile .st{font-size:12px;font-weight:700;margin-top:4px;border-radius:8px;padding:2px 0}
+  .st.準時{background:var(--ok-l);color:var(--ok)} .st.遲到{background:var(--late-l);color:var(--late)}
+  .st.請假{background:var(--leave-l);color:var(--leave)} .st.未到{background:var(--bad-l);color:var(--bad)}
+  .tile .score{position:absolute;top:8px;right:8px;background:var(--brand);color:#fff;border-radius:999px;min-width:28px;height:28px;
+               display:grid;place-items:center;font-weight:900;font-size:14px;padding:0 6px}
+  .tile .score.neg{background:var(--bad)}
+  .float{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:30px;font-weight:900;pointer-events:none;animation:fl 1.2s ease-out forwards;z-index:3}
+  @keyframes fl{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+  .act{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(43,35,80,.08);
+       padding:12px 20px;z-index:25;transform:translateY(110%);transition:transform .2s}
+  .act.show{transform:none}
+  .act .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1280px;margin:0 auto}
+  .act .row + .row{margin-top:8px}
+  .act .lab{font-weight:900;margin-right:4px}
+  .bh{border:0;border-radius:14px;padding:9px 12px;font-weight:700;cursor:pointer;font-size:14px}
+  .bh.pos{background:var(--ok-l);color:#166534} .bh.neg{background:var(--bad-l);color:#991b1b}
+  .bh b{margin-left:4px}
+  .att{border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 11px;font-weight:700;cursor:pointer}
+  .act input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;width:70px}
+  .act input.t{width:120px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-weight:700}
+  th{background:#f4f0ff;cursor:pointer;font-size:14px;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .barw{background:#f1edff;border-radius:999px;height:10px;width:140px;overflow:hidden;display:inline-block;vertical-align:middle}
+  .barw i{display:block;height:100%;background:linear-gradient(90deg,#8f72ff,#5b34f0)}
+  .tbl{overflow-x:auto;border-radius:18px;box-shadow:0 2px 12px rgba(43,35,80,.05)}
+  .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px rgba(43,35,80,.05);margin-bottom:16px}
+  .card h3{margin:0 0 8px}
+  .muted{color:var(--muted);font-weight:400}
+  textarea{width:100%;min-height:220px;font:14px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .form{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}
+  .form input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;max-width:340px}
+  .form textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;max-width:340px;resize:vertical}
+  .form small{grid-column:2;color:var(--muted);margin-top:-6px}
+  .brow{display:grid;grid-template-columns:60px 1fr 80px 40px;gap:8px;margin-bottom:8px}
+  .brow input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;width:100%}
+  .x{border:0;background:var(--bad-l);color:var(--bad);border-radius:10px;cursor:pointer;font-weight:900}
+  .err{color:var(--bad);font-weight:700;white-space:pre-wrap}
+  .lock{text-align:center;padding:70px 20px}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+  .seg button{border:0;background:none;border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;color:var(--ink);font-size:14px}
+  .seg button.on{background:var(--brand);color:#fff}
+  .grid.v-seat{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .v-seat .tile .bigseat{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+  .v-seat .tile .score{top:-8px;right:-6px;min-width:24px;height:24px;font-size:12px}
+  .v-egg .tile .mEgg{width:64px;height:77px;margin:0 auto}
+  .v-egg .tile .n{font-size:15px}
+  .tile .en{font-size:12px;font-weight:900;color:#6d4aff}
+  .dueCard{margin-top:14px;border-left:6px solid #f59e0b}
+  .dueRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+  .dueRow:first-of-type{border-top:0}
+  .dueRow .t{font-weight:900;min-width:180px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900}
+  .pill.ok{background:var(--ok-l);color:#166534} .pill.bad{background:var(--bad-l);color:#991b1b}
+  .pill.late{background:var(--leave-l);color:#1e40af} .pill.self{background:#fef9c3;color:#854d0e} .pill.none{background:#f1eef9;color:var(--muted)}
+  .missTxt{color:#991b1b;font-weight:700;font-size:14px}
+  .hwTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+  .hwTop textarea{min-height:200px;font:16px/1.7 'Noto Sans TC',system-ui,sans-serif}
+  .items{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .items button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font-weight:900;cursor:pointer;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .items button.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d)}
+  .tile .st.已交{background:var(--ok-l);color:var(--ok)} .tile .st.補交{background:var(--leave-l);color:var(--leave)}
+  .tile .st.自填{background:#fef9c3;color:#854d0e} .tile .st.未登記{background:#f1eef9;color:var(--muted)}
+  .hwAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+  .hwAct .att.ok{border-color:#bbe8c9;color:#166534} .hwAct .att.bad{border-color:#f0b7b7;color:#991b1b} .hwAct .att.late{border-color:#bcd3f8;color:#1e40af}
+  tr.click{cursor:pointer} tr.click:hover td{background:#faf8ff}
+  [hidden]{display:none!important}
+  .hwAct .saving{color:var(--muted);font-weight:700;font-size:14px;margin-left:4px}
+  .hwAct .saved{color:var(--ok);font-weight:700;font-size:14px;margin-left:4px}
+  .rMode{display:grid;gap:6px;margin:10px 0}
+  .rMode label{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .resetList{display:grid;gap:8px;margin:8px 0}
+  .resetList label{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .shareBox{background:#f7f5ff;border-radius:14px;padding:12px 14px;margin-top:8px;word-break:break-all}
+  .shareBox code{font-size:12.5px;background:#fff;border-radius:6px;padding:2px 6px}
+  .hwDate{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+  .hwDate label{font-weight:900}
+  .hwDate input{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+  .zyToggle{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:900;color:var(--brand-d);background:var(--brand-l);border-radius:12px;padding:6px 12px;cursor:pointer}
+  .zyToggle input{width:18px;height:18px;accent-color:var(--brand)}
+  @media (max-width:900px){ .hwTop{grid-template-columns:1fr} }
+  @media (max-width:640px){ .form{grid-template-columns:1fr} .form small{grid-column:1} main{padding:14px 14px 220px} .top{padding:12px 16px} }
+  /* 🥚 怪獸蛋分頁 */
+  .eggLegend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;text-align:center}
+  .eggLegend .mEgg{width:64px;height:auto;margin:0 auto}
+  .eggLegend b{display:block;font-size:14px}
+  .eggLegend span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .eggLegend .cnt{display:inline-block;margin-top:4px;background:#f1eef9;border-radius:999px;padding:1px 10px;font-weight:900;color:var(--ink);font-size:13px}
+  .eggBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .eggGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .eggCard{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(43,35,80,.06)}
+  .eggCard .mEgg{width:84px;height:auto;margin:0 auto}
+  .eggCard .who{font-weight:900;margin-top:4px}
+  .eggCard .st{font-size:13px;color:var(--muted)}
+  .eggCard .en{font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums}
+  .eggCard .pg{height:6px;border-radius:99px;background:#efeaf9;overflow:hidden;margin:6px 4px 2px}
+  .eggCard .pg i{display:block;height:100%;background:var(--brand)}
+  .eggCard .nx{font-size:12px;color:var(--muted)}
+  @media (max-width:640px){ .eggLegend{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  /* 新版本提示 */
+  .updBar{margin:12px 20px 0;background:#eef2ff;border:2px solid #c7d2fe;border-radius:16px;padding:14px 18px;color:var(--ink)}
+  .updBar h3{margin:0 0 6px;font-size:17px}
+  .updBar ul{margin:4px 0 8px;padding-left:1.3em}
+  .updBar .ways{display:grid;gap:6px;margin:6px 0}
+  .updBar code{background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;word-break:break-all}
+  .updBar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="cls" id="cls">老師後台</div>
+  <select id="classSelect" aria-label="選擇班級"></select>
+  <button class="btn" id="addClass">＋ 新增班級</button>
+  <input type="date" id="date">
+  <button class="btn" id="todayBtn">今天</button>
+  <button class="btn" id="reload">↻ 重新整理</button>
+  <div class="sp"></div>
+  <a class="btn" id="ssLink" target="_blank" rel="noopener" hidden title="開啟這套系統使用的班級資料試算表">📗 回試算表</a>
+  <div class="scrWrap">
+    <button class="btn pri" id="scrBtn" aria-expanded="false" aria-controls="scrPanel">🖥 教室畫面 ▾</button>
+    <div class="scrPanel" id="scrPanel" role="dialog" aria-label="教室畫面與網址" hidden></div>
+  </div>
+</div>
+<div class="updBar" id="updBar" hidden></div>
+<nav class="tabs">
+  <button data-t="today" class="on">今日點名・加分</button>
+  <button data-t="hw" id="tabHw">每日作業</button>
+  <button data-t="stats">積分與出席統計</button>
+  <button data-t="egg">🥚 怪獸蛋</button>
+  <button data-t="roster">匯入名單</button>
+  <button data-t="settings">設定</button>
+</nav>
+<main>
+  <section class="sec on" id="s-today"><p class="muted">讀取中…</p></section>
+  <section class="sec" id="s-hw"></section>
+  <section class="sec" id="s-stats"></section>
+  <section class="sec" id="s-egg"></section>
+  <section class="sec" id="s-roster"></section>
+  <section class="sec" id="s-settings"></section>
+  <footer class="credit" style="text-align:center;color:#9a93b5;font-size:12px;font-weight:700;margin:26px 0 8px;letter-spacing:.5px;padding-bottom:70px">設計者：青溪國小資訊組 Gavin Huang</footer>
+</main>
+<div class="act" id="act"></div>
+
+<script>
+var APP_URL = <?= appUrl ?>;
+var CLASS_ID = '<?= classId ?>' || 'C001';
+var INIT = <?!= initJson ?>;   // 伺服器先放進網頁的第一個畫面資料（null 時照舊呼叫一次）
+var esc = FX.esc, D = null, SEL = {}, TAB = 'today', BUSY = false, SORT = { k:'seat', dir:1 };
+var HWI = 0, HSEL = {}, VIEW = 'name';
+try { VIEW = localStorage.getItem('teacherView') || 'name'; } catch(e){}
+var PALETTE = ['#8b5cf6','#ec4899','#f97316','#14b8a6','#0ea5e9','#22c55e','#eab308','#ef4444','#6366f1','#06b6d4'];
+function $(id){ return document.getElementById(id); }
+function each(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+
+function call(fn, args, ok){
+  BUSY = true;
+  var r = google.script.run.withSuccessHandler(function(x){ BUSY = false; ok(x); })
+          .withFailureHandler(function(e){ BUSY = false; fail(e); });
+  r[fn].apply(r, args || []);
+}
+function fail(e){
+  var m = FX.errMsg(e);
+  if (!D && FX.isLoginError(e)){
+    $('s-today').innerHTML = FX.loginHelp(e, APP_URL + '?page=teacher&class=' + encodeURIComponent(CLASS_ID));
+    return;
+  }
+  FX.toast(m, true);
+}
+
+/* ── 載入 ── */
+function load(date){ call('getTeacherData', [date || $('date').value || null, CLASS_ID], render); }
+/* 新版本提示：去主系統的公開專案查最新版本；查不到就不顯示（不影響使用） */
+var UPD_CHECKED = false;
+function checkUpdate(){
+  if (UPD_CHECKED || !D || !D.updateFeed || !D.appVersion || !window.fetch) return;
+  UPD_CHECKED = true;
+  fetch(D.updateFeed + '?page=version').then(function(r){ return r.json(); }).then(function(v){
+    if (!v || !(Number(v.version) > Number(D.appVersion))) return;
+    try { if (Number(localStorage.getItem('updHide')) >= Number(v.version)) return; } catch(e){}
+    var notes = (v.notes || []).filter(function(n){ return n.v > D.appVersion; }).slice(0, 6);
+    var bar = $('updBar');
+    bar.innerHTML = '<h3>🆕 有新版本 v' + esc(v.version) + '（目前是 v' + esc(D.appVersion) + '）</h3>' +
+      (notes.length ? '<ul>' + notes.map(function(n){ return '<li>v' + esc(n.v) + '：' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="ways"><div><b>方法一（建議）：</b>把下面這份系統的「指令碼 ID」傳給 ' + esc(v.author || D.appAuthor || '系統設計者') + '，由他代為更新。資料、網址都不會變。</div>' +
+      '<div class="row"><code>' + esc(D.appScriptId || '') + '</code><button class="btn" id="updCopy">複製指令碼 ID</button></div>' +
+      '<div><b>方法二：</b>自己更新：打開<a href="' + esc(v.template || '') + '" target="_blank" rel="noopener">最新的分享範本</a>（建立副本後）→ 擴充功能 → Apps Script，把 6 個程式檔的內容複製到你的專案，再「部署 → 管理部署作業 → ✏️ 編輯 → 版本：新版本 → 部署」。</div></div>' +
+      '<div class="row"><button class="btn" id="updHide">這一版先不提醒</button></div>';
+    bar.hidden = false;
+    $('updCopy').onclick = function(){ copyText(D.appScriptId || ''); };
+    $('updHide').onclick = function(){ try { localStorage.setItem('updHide', String(v.version)); } catch(e){} bar.hidden = true; };
+  }).catch(function(){ /* 查不到就算了 */ });
+}
+
+function render(d){
+  D = d;
+  setTimeout(checkUpdate, 1500);
+  CLASS_ID = d.classId;
+  $('classSelect').innerHTML = (d.classes || []).map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
+  $('classSelect').value = CLASS_ID;
+  // 點名板固定依「學生打卡方式」顯示：導師點名為黑板＋座號，帳號登入為純黑板。
+  var kiosk = d.checkInMode === '教室點名板';
+  renderScreens(kiosk);
+  // 「黑板作業」關閉：隱藏每日作業分頁
+  $('tabHw').hidden = d.hwOn === false;
+  if (d.hwOn === false && TAB === 'hw') setTimeout(function(){ showTab('today'); }, 0);
+  $('ssLink').hidden = !d.ssUrl; if (d.ssUrl) $('ssLink').href = d.ssUrl;
+  if (window.history && window.history.replaceState) history.replaceState(null, '', location.pathname + '?page=teacher&class=' + encodeURIComponent(CLASS_ID));
+  $('cls').textContent = d.className + ' 老師後台';
+  if ($('date').value !== d.date) $('date').value = d.date;
+  var keep = {}; d.students.forEach(function(s){ if (SEL[s.email]) keep[s.email] = 1; }); SEL = keep;
+  var hkeep = {}; d.students.forEach(function(s){ if (HSEL[s.email]) hkeep[s.email] = 1; }); HSEL = hkeep;
+  if (HWI >= d.hw.items.length) HWI = 0;
+  renderToday(); renderHw(); renderStats(); renderEgg(); renderRoster(); renderSettings(); renderAct();
+}
+
+$('date').onchange = function(){ SEL = {}; HSEL = {}; HWI = 0; load(this.value); };
+$('classSelect').onchange = function(){ CLASS_ID = this.value; SEL = {}; load(); };
+$('addClass').onclick = function(){
+  var name = prompt('請輸入新班級名稱，例如 115-602');
+  if (!name || !name.trim()) return;
+  call('addClass', [name.trim()], function(c){ CLASS_ID = c.id; $('date').value = ''; load(); FX.toast('已建立「' + c.name + '」'); });
+};
+$('todayBtn').onclick = function(){ SEL = {}; $('date').value = ''; load(); };
+$('reload').onclick = function(){ load(); };
+/* ── 教室畫面：老師在這裡選要開哪一種畫面，或複製網址貼到教室電腦／協作平台 ── */
+var SCREENS = [
+  ['board',     '🖼',  '全黑板',     '作業黑板撐滿畫面，適合上課投影；下方小工具列可切換「時鐘」「考試時間」「分組」「抽籤／加分」（考試科目、分組規則在「設定」）', false],
+  ['boardroll', '🟩', '黑板＋點名', '黑板 2/3，右側點名並統計已到／未到，可同時收作業；按「黑板全螢幕」後下方小工具列也能切換時鐘、考試', true],
+  ['roll',      '👩‍🏫', '點名',       '不顯示黑板，老師點學生標未到／請假，顯示姓名與分數', true],
+  ['stats',     '📊', '統計看板',   '今日出席、作業繳交與未交名單、明天作業、能量排行', false],
+  ['checkin',   '🙋', '打卡',       '學生在教室螢幕點自己的名字打卡，顯示分數', true],
+  ['qr',        '🔳', 'QR Code 點名', '螢幕顯示當天 QR Code，學生用自己的手機掃描、點名字打卡，不需登入（每人一次、每天換新）', false],
+];
+// 有教室螢幕金鑰時，所有教室畫面都用免登入網址（QR 公開專案）
+function screenUrl(mode){ return (D && D.kioskKeyUrl ? D.kioskKeyUrl : APP_URL + '?page=kiosk&class=' + encodeURIComponent(CLASS_ID)) + '&mode=' + mode; }
+function studentUrl(){ return APP_URL + '?class=' + encodeURIComponent(CLASS_ID); }
+function renderScreens(kiosk){
+  var rows = SCREENS.map(function(m){
+    var noHw = D.hwOn === false && (m[0] === 'board' || m[0] === 'boardroll');
+    var off = (m[4] && !kiosk) || noHw;
+    return '<div class="scrRow' + (off ? ' off' : '') + '"><span class="ic">' + m[1] + '</span><span class="tx"><b>' + m[2] + '</b><small>' +
+      (noHw ? '黑板作業已關閉（設定 → 黑板作業）' : (off ? '本班是學生帳號登入打卡；要使用請到「設定 → 學生打卡方式」改成導師點名' : m[3])) + '</small></span>' +
+      '<span class="scrAct"><a href="' + esc(screenUrl(m[0])) + '" target="_blank" rel="noopener"' + (off ? ' tabindex="-1" aria-disabled="true"' : '') + '>開啟</a>' +
+      '<button data-copy="' + esc(screenUrl(m[0])) + '"' + (off ? ' disabled' : '') + '>複製網址</button></span></div>';
+  }).join('');
+  // 示範用：只給「開啟」，不給複製，避免老師把模擬資料網址放到教室；教室請用上面「統計看板」（正式資料）
+  rows += '<div class="scrRow"><span class="ic">🧪</span><span class="tx"><b>統計看板示範（模擬資料）</b><small>只給介紹或研習示範用，會顯示假的出席與作業狀況、不寫入。教室請用上面的「統計看板」</small></span>' +
+    '<span class="scrAct"><a href="' + esc(screenUrl('stats') + '&demo=1') + '" target="_blank" rel="noopener">開啟示範</a></span></div>';
+  var stuUrl = D.studentLoginUrl || studentUrl();
+  rows += '<div class="scrRow"><span class="ic">📱</span><span class="tx"><b>學生帳號打卡網址</b><small>' +
+    (kiosk ? '學生用自己的學校帳號登入，看作業黑板與小怪獸蛋（本班由老師點名，不能自己打卡）' : '學生用自己的 學生帳號登入後打卡（第一次要同意「查看電子郵件地址」）') + '</small></span>' +
+    '<span class="scrAct"><a href="' + esc(stuUrl) + '" target="_blank" rel="noopener">開啟</a><button data-copy="' + esc(stuUrl) + '">複製網址</button></span></div>';
+  $('scrPanel').innerHTML = '<div class="hd">選擇要在教室螢幕開啟的畫面，或複製網址（每個班級的網址不同）' +
+    (D.kioskKeyUrl ? '<br><b style="color:#15803d">✅ 教室畫面' + (D.kioskKeyAnon ? '都不用登入' : '不用老師帳號（用任何 Google 帳號，例如學生帳號登入即可）') + '</b>：網址固定、每天直接開；網址含本班的教室螢幕金鑰，拿到網址的人就能點名，請勿外流' : '') + '</div>' + rows;
+  each('#scrPanel [data-copy]', function(b){ b.onclick = function(){ copyText(b.dataset.copy); }; });
+}
+function copyText(url){
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); FX.toast('已複製網址'); } catch(e){ prompt('複製這個網址：', url); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ FX.toast('已複製網址'); }, fallback);
+  else fallback();
+}
+$('scrBtn').onclick = function(e){
+  e.stopPropagation();
+  var open = $('scrPanel').hidden;
+  $('scrPanel').hidden = !open; this.setAttribute('aria-expanded', open);
+};
+document.addEventListener('click', function(e){
+  if (!$('scrPanel').hidden && !e.target.closest('.scrWrap')){ $('scrPanel').hidden = true; $('scrBtn').setAttribute('aria-expanded', 'false'); }
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('scrPanel').hidden){ $('scrPanel').hidden = true; $('scrBtn').setAttribute('aria-expanded', 'false'); $('scrBtn').focus(); } });
+function showTab(t){
+  TAB = t;
+  each('.tabs button', function(x){ x.classList.toggle('on', x.dataset.t === t); });
+  each('.sec', function(s){ s.classList.toggle('on', s.id === 's-' + TAB); });
+  if (t === 'hw') FX.fitBoards($('s-hw'));
+  renderAct();
+}
+each('.tabs button', function(b){ b.onclick = function(){ showTab(b.dataset.t); }; });
+
+/* 前日作業繳交狀況（今日點名分頁上方） */
+function dueCard(){
+  if (D.hwOn === false) return '';
+  var due = D.hwDue, lb = D.lb;
+  if (!due && !lb) return '';
+  return '<div class="card dueCard"><h3>📒 ' + (due ? '前日作業繳交狀況・' + esc(FX.md(due.date)) : '今日繳交狀況') + '</h3>' + (due ? due.items : []).map(function(it, i){
+    var c = it.counts, miss = D.students.filter(function(s){ return it.status[s.email] === '未交'; }).map(function(s){ return s.seat; });
+    return '<div class="dueRow"><span class="t">' + FX.cnNum(i + 1) + '、' + esc(it.text) + '</span>' + (it.recorded
+      ? '<span class="pill ok">已交 ' + c['已交'] + '</span>' + (c['補交'] ? '<span class="pill late">補交 ' + c['補交'] + '</span>' : '') +
+        (c['自填'] ? '<span class="pill self">學生自填 ' + c['自填'] + '</span>' : '') + '<span class="pill bad">未交 ' + c['未交'] + '</span>' +
+        (c['未登記'] ? '<span class="pill none">未登記 ' + c['未登記'] + '</span>' : '') +
+        (miss.length ? '<span class="missTxt">未交座號：' + miss.map(esc).join('、') + '</span>' : '<span class="missTxt" style="color:var(--ok)">🎉 全部交齊</span>')
+      : '<span class="pill none">尚未登記</span>') + '</div>';
+  }).join('') + (lb ? lbRow(lb) : '') +
+    (due ? '<p style="margin:10px 0 0"><button class="btn" id="goDue">✏️ 登記／補登這份作業</button></p>' : '') + '</div>';
+}
+/** 聯絡簿那一列：數量、未交座號；「其餘全部已交」一鍵登記，個別學生請在下方選取後用「聯絡簿」按鈕 */
+function lbRow(lb){
+  var c = lb.counts, miss = D.students.filter(function(s){ return lb.status[s.email] === '未交'; }).map(function(s){ return s.seat; });
+  return '<div class="dueRow"><span class="t">📔 聯絡簿（' + esc(FX.md(lb.date)) + '）</span>' +
+    (lb.recorded
+      ? '<span class="pill ok">已交 ' + c['已交'] + '</span>' + (c['補交'] ? '<span class="pill late">補交 ' + c['補交'] + '</span>' : '') +
+        '<span class="pill bad">未交 ' + c['未交'] + '</span>' + (c['未登記'] ? '<span class="pill none">未登記 ' + c['未登記'] + '</span>' : '') +
+        (miss.length ? '<span class="missTxt">未交座號：' + miss.map(esc).join('、') + '</span>' : '<span class="missTxt" style="color:var(--ok)">🎉 全部交齊</span>')
+      : '<span class="pill none">尚未登記</span>') +
+    (c['未登記'] ? ' <button class="btn" id="lbAll" style="padding:4px 10px;font-size:13px">其餘 ' + c['未登記'] + ' 人全部已交</button>' : '') +
+    '<span class="missTxt" style="color:var(--muted)">個別登記：點選學生後按下方「聯絡簿」</span></div>';
+}
+function bindDueCard(){
+  var b = $('goDue');
+  if (b) b.onclick = function(){ HWI = 0; HSEL = {}; showTab('hw'); load(D.hwDue.date); };
+  var a = $('lbAll');
+  if (a) a.onclick = function(){
+    var em = D.students.filter(function(s){ return !D.lb.status[s.email]; }).map(function(s){ return s.email; });
+    a.disabled = true;
+    call('setLbStatus', [em, '已交', D.date, CLASS_ID], function(x){ render(x); FX.toast('聯絡簿：' + em.length + ' 人登記為已交'); });
+  };
+}
+
+/* 學生方塊：座號／姓名／怪獸蛋 三種顯示 */
+function viewSeg(){
+  return '<span class="seg" role="group" aria-label="學生顯示方式">' + [['seat','座號'],['name','姓名'],['egg','怪獸蛋']].map(function(v){
+    return '<button data-v="' + v[0] + '" class="' + (VIEW === v[0] ? 'on' : '') + '">' + v[1] + '</button>';
+  }).join('') + '</span>';
+}
+function bindViewSeg(root){
+  each(root + ' .seg button', function(b){ b.onclick = function(){
+    VIEW = b.dataset.v; try { localStorage.setItem('teacherView', VIEW); } catch(e){}
+    renderToday(); renderHw();
+  }; });
+}
+function tileBody(s, i){
+  if (VIEW === 'seat') return '<div class="bigseat">' + esc(s.seat) + '</div>';
+  if (VIEW === 'egg') return FX.monster(s.total, Number(s.seat) || i) + '<div class="n">' + esc(s.seat) + ' ' + esc(s.name) + '</div><div class="en">⚡ ' + s.total + '</div>';
+  return '<div class="av" style="background:' + PALETTE[i % PALETTE.length] + '">' + esc(s.seat) + '</div><div class="n">' + esc(s.name) + '</div>';
+}
+
+/* ── 今日點名 ── */
+function renderToday(){
+  if (D.date > D.today){
+    $('s-today').innerHTML = '<div class="card"><h3>🗓 ' + esc(FX.md(D.date)) + ' 是未來日期</h3><p class="muted">還不能點名或登記出席。可以先到「每日作業」預先排好這天的作業。</p>' +
+      '<p><button class="btn pri" id="toHw">前往每日作業</button> <button class="btn" id="toToday">回到今天</button></p></div>';
+    $('toHw').onclick = function(){ showTab('hw'); };
+    $('toToday').onclick = function(){ SEL = {}; $('date').value = ''; load(); };
+    return;
+  }
+  var d = D, c = { '準時':0, '遲到':0, '請假':0, '未到':0 };
+  d.students.forEach(function(s){ c[s.status]++; });
+  var abs = d.students.filter(function(s){ return s.status === '未到'; });
+  var isToday = d.date === d.today;
+  var h = '<div class="chips">' +
+      '<div class="chip">應到<b>' + d.students.length + '</b></div>' +
+      '<div class="chip ok">準時<b>' + c['準時'] + '</b></div>' +
+      '<div class="chip late">遲到<b>' + c['遲到'] + '</b></div>' +
+      '<div class="chip leave">請假<b>' + c['請假'] + '</b></div>' +
+      '<div class="chip bad">' + (isToday ? '未到' : '缺席') + '<b>' + c['未到'] + '</b></div></div>';
+  h += abs.length
+    ? '<div class="absbox"><h3>' + (isToday ? '今天還沒到' : d.date + ' 缺席') + '（' + abs.length + ' 人）</h3>' +
+        abs.map(function(s){ return '<span class="p">' + esc(s.seat) + ' ' + esc(s.name) + '</span>'; }).join('') + '</div>'
+    : (d.students.length ? '<div class="absbox all"><h3>🎉 全班到齊</h3></div>' : '<div class="absbox"><h3>還沒有學生名單，請到「匯入名單」貼上</h3></div>');
+  if (isToday) h += '<div class="win">打卡時段 ' + esc(d.window.open) + '–' + esc(d.window.close) + '，' + esc(d.window.ontime) + ' 前算準時。' + esc(d.window.msg) + '</div>';
+  h += dueCard();
+  h += '<div class="toolbar"><button class="btn" id="selAll">全選</button><button class="btn" id="selAbs">選未到的</button>' +
+       '<button class="btn" id="selIn">選已到的</button><button class="btn" id="selNone">取消選取</button>' + viewSeg() + '<div class="sp"></div>' +
+       (isToday ? '<button class="btn pri" id="allPresent" title="今天沒請假的學生都記為到校，再選學生設為未到">✅ 全班到校</button>' : '') +
+       '<button class="btn" id="undo">↶ 復原上一次加減分</button></div><div class="grid v-' + VIEW + '" id="grid">';
+  h += d.students.map(function(s, i){
+    var stText = s.status === '未到' ? (isToday ? '未到' : '缺席') : (VIEW === 'seat' ? s.status : s.status + (s.time && s.status !== '請假' ? ' ' + String(s.time).slice(0,5) : ''));
+    return '<div class="tile' + (SEL[s.email] ? ' sel' : '') + '" data-e="' + esc(s.email) + '" title="' + esc(s.seat + ' ' + s.name) + '">' +
+      (VIEW === 'egg' ? '' : '<div class="score' + (s.total < 0 ? ' neg' : '') + '">' + s.total + '</div>') +
+      tileBody(s, i) + '<div class="st ' + s.status + '">' + stText + '</div></div>';
+  }).join('') + '</div>';
+  $('s-today').innerHTML = h;
+  bindDueCard(); bindViewSeg('#s-today');
+  each('#grid .tile', function(t){ t.onclick = function(){
+    var e = t.dataset.e; if (SEL[e]) delete SEL[e]; else SEL[e] = 1;
+    t.classList.toggle('sel', !!SEL[e]); renderAct();
+  }; });
+  $('selAll').onclick = function(){ SEL = {}; D.students.forEach(function(s){ SEL[s.email] = 1; }); renderToday(); renderAct(); };
+  $('selAbs').onclick = function(){ SEL = {}; D.students.forEach(function(s){ if (s.status === '未到') SEL[s.email] = 1; }); renderToday(); renderAct(); };
+  $('selIn').onclick = function(){ SEL = {}; D.students.forEach(function(s){ if (s.status === '準時' || s.status === '遲到') SEL[s.email] = 1; }); renderToday(); renderAct(); };
+  $('selNone').onclick = function(){ SEL = {}; renderToday(); renderAct(); };
+  if ($('allPresent')) $('allPresent').onclick = function(){
+    if (!confirm('把今天沒請假的學生都記為到校嗎？\n（已打卡的保留原本時間；請假的不變。之後可以選學生設為未到。）')) return;
+    call('teacherAllPresent', [CLASS_ID], function(x){ SEL = {}; render(x); FX.toast('已記錄全班到校，有沒到的再選起來設為未到'); });
+  };
+  $('undo').onclick = function(){
+    if (!confirm('要復原最後一次手動加減分嗎？')) return;
+    call('undoLastPoints', [D.date, CLASS_ID], function(x){ render(x); FX.toast('已復原「' + x.undone.item + '」' + x.undone.count + ' 筆'); });
+  };
+}
+
+/* ── 底部操作列 ── */
+function renderAct(){
+  var n = Object.keys(SEL).length, act = $('act');
+  if (!D || !n || TAB !== 'today'){ act.classList.remove('show'); return; }
+  var names = D.students.filter(function(s){ return SEL[s.email]; }).map(function(s){ return s.name; });
+  act.innerHTML =
+    '<div class="row"><span class="lab">已選 ' + n + ' 人</span><span class="muted">' + esc(names.slice(0, 6).join('、')) + (n > 6 ? '…' : '') + '</span>' +
+      '<div class="sp"></div><button class="btn" id="aClose">✕</button></div>' +
+    '<div class="row">' + D.behaviors.map(function(b, i){
+      return '<button class="bh ' + (b.score > 0 ? 'pos' : 'neg') + '" data-b="' + i + '">' + esc(b.icon) + ' ' + esc(b.name) + '<b>' + (b.score > 0 ? '+' : '') + b.score + '</b></button>';
+    }).join('') +
+      '<input class="t" id="cItem" placeholder="自訂項目"><input id="cScore" type="number" value="1"><button class="btn" id="cGo">給分</button></div>' +
+    '<div class="row"><span class="lab">出席</span>' +
+      ['準時','遲到','請假','未到'].map(function(s){ return '<button class="att" data-s="' + s + '">設為' + (s === '未到' ? '未到（清除）' : s) + '</button>'; }).join('') + '</div>' +
+    (D.lb ? '<div class="row"><span class="lab">📔 聯絡簿</span>' +
+      [['已交','ok'],['補交','late'],['未交','bad'],['','']].map(function(p){ return '<button class="att lbA ' + p[1] + '" data-s="' + p[0] + '">' + (p[0] ? '設為' + p[0] : '清除登記') + '</button>'; }).join('') + '</div>' : '');
+  act.classList.add('show');
+  $('aClose').onclick = function(){ SEL = {}; renderToday(); renderAct(); };
+  each('#act .bh', function(b){ b.onclick = function(){ var x = D.behaviors[+b.dataset.b]; give(x.icon + ' ' + x.name, x.score); }; });
+  $('cGo').onclick = function(){ give($('cItem').value.trim() || null, Number($('cScore').value)); };
+  each('#act .lbA', function(b){ b.onclick = function(){
+    var em = Object.keys(SEL), st = b.dataset.s;
+    call('setLbStatus', [em, st, D.date, CLASS_ID], function(x){ SEL = {}; render(x); FX.toast('聯絡簿：' + em.length + ' 人' + (st ? '設為「' + st + '」' : '已清除登記')); });
+  }; });
+  each('#act .att:not(.lbA)', function(b){ b.onclick = function(){
+    var em = Object.keys(SEL);
+    call('setAttendance', [em, b.dataset.s, D.date, CLASS_ID], function(x){ render(x); FX.toast(em.length + ' 人設為「' + b.dataset.s + '」'); });
+  }; });
+}
+
+function give(item, score){
+  if (!score){ FX.toast('分數不能是 0', true); return; }
+  var em = Object.keys(SEL);
+  call('givePoints', [em, item, score, D.date, CLASS_ID], function(x){
+    render(x);
+    em.forEach(function(e){
+      var t = document.querySelector('.tile[data-e="' + e + '"]'); if (!t) return;
+      var f = document.createElement('div'); f.className = 'float';
+      f.style.color = score > 0 ? 'var(--ok)' : 'var(--bad)'; f.textContent = (score > 0 ? '+' : '') + score;
+      t.appendChild(f); setTimeout(function(){ f.remove(); }, 1300);
+    });
+    if (score > 0 && em.length >= 3) FX.confetti(80, ['#6d4aff','#22c55e','#f472b6','#facc15']);
+  });
+}
+
+/* ── 每日作業 ── */
+function renderHw(){
+  var d = D, items = d.hw.items, md = esc(FX.md(d.date));
+  var prev = $('hwText'), keepText = null;
+  if (prev && prev.dataset.date === d.date && prev.value !== prev.dataset.orig) keepText = prev.value; // 保留還沒儲存的輸入
+  var future = d.date > d.today, next = nextSchoolDay(d.today);
+  var h = '<div class="hwTop"><div class="card"><h3>📒 ' + md + ' 的作業' +
+      (future ? ' <span class="pill late">預先排定</span>' : (d.date === d.today ? ' <span class="pill ok">今天</span>' : '')) + '</h3>' +
+    '<div class="hwDate"><label for="hwDate">作業日期</label><input type="date" id="hwDate" value="' + esc(d.date) + '">' +
+      '<button class="btn" id="hwToday">今天</button><button class="btn" id="hwNext">下一個上課日 ' + esc(FX.md(next)) + '</button></div>' +
+    '<p class="muted">' + (future
+      ? '這是預先排定的作業：到 ' + md + ' 當天才會出現在學生頁和點名板的黑板上，在那之前不會被當成今天或前日的作業。'
+      : '一行一項，不用打「一、」，系統會自動編號。可以選未來日期預先排好作業。儲存後，學生頁和教室點名板會用直式黑板顯示；下一個上課日點名時收這份作業。') + '</p>' +
+    '<textarea id="hwText" aria-label="作業內容，一行一項" placeholder="國語第八課生字&#10;數學習作 P.32-33&#10;明天穿運動服"></textarea>' +
+    '<p><button class="btn pri" id="hwSave">儲存作業</button> <span class="muted" id="hwDirty"></span></p>' +
+    (D.hwDue ? '<p><button class="btn" id="hwPrev">← 前一次作業（' + esc(FX.md(D.hwDue.date)) + '）的繳交登記</button></p>' : '') + '</div>' +
+    '<div class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">黑板預覽<span class="sp"></span>' +
+      '<label class="zyToggle"><input type="checkbox" id="zyOn"' + (D.zhuyin ? ' checked' : '') + '> 黑板加注音</label></h3>' +
+      '<div id="hwPreview"></div><p class="muted" id="zyHint" style="margin:10px 0 0;font-size:14px"></p></div></div>';
+
+  if (items.length && future){
+    h += '<div class="card"><h3>✅ 繳交登記</h3><p class="muted">這是預先排定的作業，要到 ' + md + ' 之後的上課日才收，到時候再在點名板或這裡登記。</p></div>';
+  } else if (items.length){
+    if (HWI >= items.length) HWI = 0;
+    var it = items[HWI], c = it.counts;
+    h += '<div class="card"><h3>✅ 繳交登記・' + md + ' 的作業</h3>' +
+      '<p class="muted">點選學生，再按下方按鈕登記或補登。教室點名板儲存時，沒勾的會記為「已交」。學生自己回報的是「自填」，老師改成「已交」後才會加能量。</p>' +
+      '<div class="items">' + items.map(function(x, i){
+        return '<button data-i="' + i + '" class="' + (i === HWI ? 'on' : '') + '" title="' + esc(x.text) + '">' + FX.cnNum(i + 1) + '、' + esc(x.text) + (x.recorded ? ' ✓' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="chips">' +
+        '<div class="chip ok">已交<b>' + c['已交'] + '</b></div><div class="chip leave">補交<b>' + c['補交'] + '</b></div>' +
+        '<div class="chip late">學生自填<b>' + c['自填'] + '</b></div><div class="chip bad">未交<b>' + c['未交'] + '</b></div>' +
+        '<div class="chip">未登記<b>' + c['未登記'] + '</b></div>' +
+        '<div class="chip">繳交率<b>' + (D.students.length ? Math.round((c['已交'] + c['補交'] + c['自填']) / D.students.length * 100) : 0) + '%</b></div></div>' +
+      '<div class="toolbar"><button class="btn" id="hSelAll">全選</button><button class="btn" id="hSelMiss">選未交</button>' +
+        '<button class="btn" id="hSelNone">選未登記</button><button class="btn" id="hSelSelf">選自填</button><button class="btn" id="hClear">取消選取</button>' + viewSeg() + '</div>' +
+      '<div class="hwAct" id="hwAct"></div>' +
+      '<div class="grid v-' + VIEW + '" id="hwGrid">' + D.students.map(function(s, i){
+        var st = it.status[s.email] || '未登記';
+        return '<div class="tile' + (HSEL[s.email] ? ' sel' : '') + '" data-e="' + esc(s.email) + '" title="' + esc(s.seat + ' ' + s.name) + '">' + tileBody(s, i) +
+               '<div class="st ' + (st === '未交' ? '未到' : st) + '">' + (st === '自填' ? '學生自填' : st) + '</div></div>';
+      }).join('') + '</div></div>';
+  } else {
+    h += '<div class="card"><h3>✅ 繳交登記</h3><p class="muted">這一天還沒有作業。先在上方輸入作業並儲存，就能在這裡登記繳交。</p></div>';
+  }
+
+  h += '<div class="card"><h3>🗓 已排定的未來作業</h3>' + ((D.hwUpcoming || []).length ? '<div class="tbl"><table><thead><tr><th>日期</th><th>作業</th></tr></thead><tbody>' +
+    D.hwUpcoming.map(function(r){
+      return '<tr class="click" data-d="' + esc(r.date) + '"' + (r.date === d.date ? ' style="background:#f5f1ff"' : '') + '><td style="white-space:nowrap">' + esc(FX.md(r.date)) + '</td><td>' +
+        r.items.map(function(x, i){ return FX.cnNum(i + 1) + '、' + esc(x); }).join('<br>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<p class="muted">還沒有預先排定的作業。用上方「作業日期」選未來日期就能先寫好。</p>') + '</div>';
+
+  h += '<div class="card"><h3>🗂 最近的作業</h3>' + (D.hwRecent.length ? '<div class="tbl"><table><thead><tr><th>日期</th><th>作業</th><th>繳交</th></tr></thead><tbody>' +
+    D.hwRecent.map(function(r){
+      return '<tr class="click" data-d="' + esc(r.date) + '"' + (r.date === d.date ? ' style="background:#f5f1ff"' : '') + '><td style="white-space:nowrap">' + esc(FX.md(r.date)) + '</td><td>' +
+        r.items.map(function(x, i){ return FX.cnNum(i + 1) + '、' + esc(x.text); }).join('<br>') + '</td><td style="white-space:nowrap">' +
+        r.items.map(function(x){ return x.recorded ? x.done + '/' + D.students.length + (x.miss ? ' <span style="color:var(--bad)">缺 ' + x.miss + '</span>' : ' 🎉') : '<span class="muted">未登記</span>'; }).join('<br>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<p class="muted">還沒有作業紀錄</p>') + '</div>';
+
+  $('s-hw').innerHTML = h;
+  var ta = $('hwText');
+  ta.value = keepText != null ? keepText : D.hwText;
+  ta.dataset.orig = D.hwText; ta.dataset.date = d.date;
+  function preview(){
+    var list = hwLines(ta.value), zyOk = D.zhuyin && FX.zyReady();
+    var readings = zyOk ? readingsFor(list) : (ta.value === ta.dataset.orig ? D.hwZy : null);
+    $('hwPreview').innerHTML = FX.board(d.date, list, { empty: '輸入作業後會顯示在這裡', zy: D.zhuyin, grid: D.grid, readings: readings, pick: zyOk,
+                                                       overrides: list.map(function(l){ return OVR[l]; }) });
+    var zyDirty = zyOk && list.length && JSON.stringify(readings) !== JSON.stringify(D.hwZy);
+    $('hwDirty').textContent = ta.value !== ta.dataset.orig || zyDirty ? '● 尚未儲存' : '';
+    $('zyHint').textContent = !D.zhuyin ? '勾選「黑板加注音」後，學生頁和教室點名板的黑板都會顯示注音。'
+      : (zyOk ? '注音依詞語自動判斷。破音字讀錯時，點黑板上的字就能改，改過的注音會變成黃色。改完記得按「儲存作業」。' : '注音資料載入中…');
+    if (TAB === 'hw') FX.fitBoards($('hwPreview'));
+  }
+  ta.oninput = preview; preview();
+  if (D.zhuyin && !FX.zyReady()) FX.withZhuyin(function(){ if ($('hwText') === ta){ seedOverrides(); preview(); } });
+  else if (D.zhuyin) seedOverrides(), preview();
+  $('zyOn').onchange = function(){
+    var on = this.checked;
+    call('saveSettings', [{ '黑板注音': on ? '開啟' : '關閉' }, CLASS_ID, d.date], function(x){ render(x); FX.toast(on ? '黑板注音已開啟' : '黑板注音已關閉'); });
+  };
+  $('hwPreview').onclick = function(ev){
+    var cell = ev.target.closest && ev.target.closest('.zc.zk'); if (!cell) return;
+    openZyPicker(cell, hwLines(ta.value), +cell.dataset.l, +cell.dataset.c, preview);
+  };
+  $('hwSave').onclick = function(){
+    var t = ta.value, list = hwLines(t);
+    if (!t.trim() && D.hwText && !confirm('內容是空的，會刪除這天的作業，確定嗎？')) return;
+    var zy = FX.zyReady() && list.length ? readingsFor(list) : null;
+    call('saveHomework', [d.date, t, CLASS_ID, zy], function(x){ ta.dataset.orig = t; render(x); FX.toast(t.trim() ? '作業已儲存' : '已刪除這天的作業'); });
+  };
+  each('#s-hw tr.click', function(tr){ tr.onclick = function(){ goHwDate(tr.dataset.d); }; });
+  if ($('hwPrev')) $('hwPrev').onclick = function(){ goHwDate(D.hwDue.date); };
+  function goHwDate(v){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '') || v === d.date) return;
+    if (ta.value !== ta.dataset.orig && !confirm('目前輸入的作業還沒儲存，切換日期會放棄，確定嗎？')){ $('hwDate').value = d.date; return; }
+    HWI = 0; HSEL = {}; load(v);
+  }
+  $('hwDate').onchange = function(){ goHwDate(this.value); };
+  $('hwToday').onclick = function(){ goHwDate(D.today); };
+  $('hwNext').onclick = function(){ goHwDate(next); };
+  bindViewSeg('#s-hw');
+  if (!items.length) return;
+  var it2 = items[HWI];
+  each('#s-hw .items button', function(b){ b.onclick = function(){ HWI = +b.dataset.i; HSEL = {}; renderHw(); }; });
+  each('#hwGrid .tile', function(t){ t.onclick = function(){
+    var e = t.dataset.e; if (HSEL[e]) delete HSEL[e]; else HSEL[e] = 1;
+    t.classList.toggle('sel', !!HSEL[e]); renderHwAct();
+  }; });
+  function pick(fn){ HSEL = {}; D.students.forEach(function(s){ if (fn(it2.status[s.email] || '')) HSEL[s.email] = 1; }); renderHw(); }
+  $('hSelAll').onclick = function(){ pick(function(){ return true; }); };
+  $('hSelMiss').onclick = function(){ pick(function(st){ return st === '未交'; }); };
+  $('hSelNone').onclick = function(){ pick(function(st){ return !st; }); };
+  $('hSelSelf').onclick = function(){ pick(function(st){ return st === '自填'; }); };
+  $('hClear').onclick = function(){ HSEL = {}; renderHw(); };
+  renderHwAct();
+}
+/* ── 注音：老師改過的讀音，用「那一行的文字」記住，文字改了就重新自動判斷 ── */
+var OVR = {}, SEEDED = '';
+function hwLines(t){ return String(t || '').split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean); }
+function readingsFor(lines){
+  return lines.map(function(l){
+    var auto = FX.autoZhuyin(l) || [], ov = OVR[l] || {};
+    return auto.map(function(z, j){ return ov[j] != null ? ov[j] : z; });
+  });
+}
+/** 載入已儲存的注音時，和自動判斷不同的字就當成老師改過的。 */
+function seedOverrides(){
+  var key = D.date + '|' + D.hwText;
+  if (SEEDED === key || !FX.zyReady()) return;
+  SEEDED = key;
+  if (!D.hwZy) return;
+  hwLines(D.hwText).forEach(function(l, i){
+    var auto = FX.autoZhuyin(l) || [], saved = D.hwZy[i] || [];
+    saved.forEach(function(z, j){ if (z !== auto[j]){ (OVR[l] = OVR[l] || {})[j] = z; } });
+  });
+}
+function closeZyPicker(){
+  var p = document.querySelector('.zyPop'); if (p) p.remove();
+  each('.zc.zsel', function(c){ c.classList.remove('zsel'); });
+  document.removeEventListener('keydown', zyEsc);
+}
+function zyEsc(e){ if (e.key === 'Escape') closeZyPicker(); }
+function openZyPicker(cell, lines, l, c, done){
+  closeZyPicker();
+  var line = lines[l], ch = Array.from(line)[c];
+  var auto = (FX.autoZhuyin(line) || [])[c] || '', cur = readingsFor([line])[0][c] || '';
+  var opts = FX.zhuyinOptions(ch);
+  [auto, cur].forEach(function(z){ if (z && opts.indexOf(z) < 0) opts.unshift(z); });
+  cell.classList.add('zsel');
+  var pop = document.createElement('div'); pop.className = 'zyPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '選擇「' + ch + '」的讀音');
+  pop.innerHTML = '<div class="h">「' + esc(ch) + '」的讀音</div><div class="opts">' + opts.map(function(z){
+      return '<button data-z="' + esc(z) + '" class="' + (z === cur ? 'on' : '') + '">' + esc(z) + (z === auto ? ' <small style="color:var(--muted)">自動</small>' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<input id="zyCustom" placeholder="自己輸入，例如 ˙ㄇㄣ" aria-label="自己輸入注音">' +
+    '<div class="row"><button id="zyAuto">恢復自動</button><button id="zyNone">不標注音</button></div>';
+  document.body.appendChild(pop);
+  var r = cell.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(innerWidth - 228, r.left + r.width / 2 - 110)) + 'px';
+  pop.style.top = (r.bottom + 8 + 200 < innerHeight ? r.bottom + 8 : Math.max(8, r.top - 8 - pop.offsetHeight)) + 'px';
+  function apply(z){
+    var ov = OVR[line] = OVR[line] || {};
+    if (z === auto) delete ov[c]; else ov[c] = z;
+    closeZyPicker(); done();
+  }
+  each('.zyPop .opts button', function(b){ b.onclick = function(){ apply(b.dataset.z); }; });
+  $('zyAuto').onclick = function(){ apply(auto); };
+  $('zyNone').onclick = function(){ apply(''); };
+  $('zyCustom').onkeydown = function(e){
+    if (e.key !== 'Enter') return;
+    var v = this.value.replace(/\s/g, '');
+    if (!/^˙?[ㄅ-ㄩ]{1,3}[ˊˇˋ]?$/.test(v)){ FX.toast('請輸入注音符號，例如 ㄓㄤˇ', true); return; }
+    apply(v);
+  };
+  document.addEventListener('keydown', zyEsc);
+  setTimeout(function(){
+    document.addEventListener('click', function out(e){
+      if (!pop.isConnected){ document.removeEventListener('click', out); return; }
+      if (!pop.contains(e.target)){ closeZyPicker(); document.removeEventListener('click', out); }
+    });
+  }, 0);
+}
+
+/** 依「設定 → 上課日」找下一個上課日（1=週一 … 7=週日）。 */
+function nextSchoolDay(from){
+  var row = (D.settings || []).filter(function(s){ return s.key === '上課日'; })[0];
+  var days = String(row ? row.value : '1,2,3,4,5').split(/[,，\s]+/).filter(Boolean);
+  var t = new Date(from + 'T12:00:00+08:00');
+  for (var k = 0; k < 14; k++){
+    t = new Date(t.getTime() + 86400000);
+    var u = t.getUTCDay() || 7;
+    if (!days.length || days.indexOf(String(u)) >= 0) break;
+  }
+  return new Date(t.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
+/* 作業繳交登記：先在畫面上立刻改好，背景再存到試算表（存檔期間可以繼續點其他學生） */
+var HW_PENDING = 0, HW_SAVE_MSG = '';
+function hwSaveNote(){
+  return HW_PENDING ? '<span class="saving">☁️ 儲存中…</span>' : (HW_SAVE_MSG ? '<span class="saved">' + HW_SAVE_MSG + '</span>' : '');
+}
+function renderHwAct(){
+  var box = $('hwAct'); if (!box) return;
+  var em = Object.keys(HSEL);
+  if (!em.length){ box.innerHTML = '<span class="muted">先點選學生，再選擇要登記的狀態。</span>' + hwSaveNote(); return; }
+  box.innerHTML = '<span class="lab" style="font-weight:900">已選 ' + em.length + ' 人</span>' +
+    '<button class="att ok" data-s="已交">設為已交</button><button class="att late" data-s="補交">設為補交</button>' +
+    '<button class="att bad" data-s="未交">設為未交</button><button class="att" data-s="">清除登記</button>' + hwSaveNote();
+  each('#hwAct .att', function(b){ b.onclick = function(){ setHwStatusFast(em, b.dataset.s); }; });
+}
+function setHwStatusFast(em, st){
+  var hwDate = D.hw.date, idx = HWI, viewDate = D.date, it = D.hw.items[idx];
+  // 1) 立刻更新畫面
+  em.forEach(function(e){ if (st) it.status[e] = st; else delete it.status[e]; });
+  recountHwItem(it);
+  HSEL = {}; HW_PENDING++; HW_SAVE_MSG = '';
+  renderHw();
+  FX.toast(em.length + ' 人' + (st ? '設為「' + st + '」' : '已清除登記'));
+  // 2) 背景存檔；全部存完才用伺服器資料更新（避免蓋掉還在存的變更）
+  google.script.run.withSuccessHandler(function(x){
+    HW_PENDING--;
+    if (!HW_PENDING && x && x.date === D.date) patchHw(x);
+    if (!HW_PENDING){ HW_SAVE_MSG = '✓ 已儲存'; renderHwAct(); }
+  }).withFailureHandler(function(e){
+    HW_PENDING--; HW_SAVE_MSG = '';
+    FX.toast('儲存失敗，已重新載入：' + FX.errMsg(e), true);
+    load(viewDate);
+  }).setHomeworkStatus(hwDate, idx, em, st, viewDate, CLASS_ID);
+}
+function recountHwItem(it){
+  var c = { '已交':0, '補交':0, '自填':0, '未交':0, '未登記':0 };
+  D.students.forEach(function(s){ c[it.status[s.email] || '未登記']++; });
+  it.counts = c; it.recorded = c['未登記'] < D.students.length;
+}
+/** 套用 setHomeworkStatus 回傳的精簡資料（作業狀態、能量總分、未交／補交次數）。 */
+function patchHw(x){
+  D.hw = x.hw; D.hwDue = x.hwDue; D.hwRecent = x.hwRecent; D.hwUpcoming = x.hwUpcoming; D.lb = x.lb;
+  D.students.forEach(function(s){
+    s.total = x.totals[s.email] || 0;
+    var c = x.hwCount[s.email] || { hwMiss: 0, hwLate: 0 };
+    s.hwMiss = c.hwMiss; s.hwLate = c.hwLate;
+  });
+  renderToday(); renderHw(); renderStats(); renderEgg();
+}
+
+/* ── 統計 ── */
+function renderStats(){
+  var rows = D.students.slice(), k = SORT.k, dir = SORT.dir;
+  rows.sort(function(a, b){
+    var x = k === 'rate' ? rate(a) : a[k], y = k === 'rate' ? rate(b) : b[k];
+    if (k === 'seat') return dir * ((Number(x) || 999) - (Number(y) || 999));
+    return typeof x === 'number' ? dir * (x - y) : dir * String(x).localeCompare(String(y), 'zh-Hant');
+  });
+  var max = Math.max.apply(null, [1].concat(D.students.map(function(s){ return s.total; })));
+  function th(key, label, num){ return '<th class="' + (num ? 'num' : '') + '" data-k="' + key + '">' + label + (SORT.k === key ? (SORT.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }
+  var top = D.students.slice().sort(function(a, b){ return b.total - a.total; }).slice(0, 3);
+  var h = '<div class="card"><h3>🏆 積分前三名</h3>' + (top.length ? top.map(function(s, i){
+            return '<span class="chip" style="display:inline-block;margin:4px">' + ['🥇','🥈','🥉'][i] + ' ' + esc(s.seat) + ' ' + esc(s.name) + '<b>' + s.total + ' 分</b></span>';
+          }).join('') : '<span class="muted">還沒有資料</span>') +
+          '<p class="muted">已結束的上課日共 ' + D.schoolDays + ' 天（出席總表會在每個上課日早上自動新增日期）。詳細紀錄都在試算表裡。</p></div>';
+  // 試算表裡的「儀表板」（各班連結）與「統計彙整」（每週／每月／每學期出勤、作業、聯絡簿）
+  h += '<div class="card"><h3>📊 試算表儀表板與統計彙整</h3><p class="muted" style="margin:0 0 10px">在班級資料試算表產生兩張表：「儀表板」放每班的畫面連結與今日概況；' +
+       '「統計彙整」列出每位學生本週、本月、本學期的出勤日數，以及作業、聯絡簿繳交統計。每天早上會自動更新。</p>' +
+       '<button class="btn pri" id="dashGo">🔄 立即更新</button> <span id="dashOut">' + dashLinks() + '</span></div>';
+  h += '<div class="tbl"><table><thead><tr>' + th('seat','座號') + th('name','姓名') + th('total','總積分',1) + '<th>積分</th>' +
+       th('today','本日',1) + th('present','出席',1) + th('late','遲到',1) + th('leave','請假',1) + th('absent','缺席',1) + th('rate','出席率',1) +
+       (D.hwOn === false ? '' : th('hwMiss','作業未交',1) + th('hwLate','作業補交',1)) +
+       '</tr></thead><tbody>' + rows.map(function(s){
+         return '<tr><td>' + esc(s.seat) + '</td><td>' + esc(s.name) + '</td><td class="num">' + s.total + '</td>' +
+           '<td><span class="barw"><i style="width:' + Math.max(0, s.total / max * 100) + '%"></i></span></td>' +
+           '<td class="num">' + (s.today > 0 ? '+' : '') + s.today + '</td><td class="num">' + s.present + '</td><td class="num">' + s.late + '</td>' +
+           '<td class="num">' + s.leave + '</td><td class="num" style="color:' + (s.absent ? 'var(--bad)' : 'inherit') + '">' + s.absent + '</td>' +
+           '<td class="num">' + (rate(s) < 0 ? '—' : Math.round(rate(s) * 100) + '%') + '</td>' +
+           (D.hwOn === false ? '' : '<td class="num" style="color:' + (s.hwMiss ? 'var(--bad)' : 'inherit') + '">' + s.hwMiss + '</td><td class="num">' + s.hwLate + '</td>') + '</tr>';
+       }).join('') + '</tbody></table></div>';
+  $('s-stats').innerHTML = h;
+  $('dashGo').onclick = function(){
+    var b = this; b.disabled = true; b.textContent = '更新中…';
+    google.script.run.withSuccessHandler(function(r){
+      DASH_INFO = r; b.disabled = false; b.textContent = '🔄 立即更新'; $('dashOut').innerHTML = dashLinks();
+      FX.toast('已更新：' + r.classes + ' 個班、' + r.students + ' 位學生');
+    }).withFailureHandler(function(e){ b.disabled = false; b.textContent = '🔄 立即更新'; FX.toast(FX.errMsg(e), true); }).updateDashboards(CLASS_ID);
+  };
+  each('#s-stats th[data-k]', function(t){ t.onclick = function(){
+    var key = t.dataset.k; SORT = { k:key, dir: SORT.k === key ? -SORT.dir : (key === 'seat' || key === 'name' ? 1 : -1) }; renderStats();
+  }; });
+}
+function rate(s){ var need = s.present + s.absent; return need ? s.present / need : -1; }
+
+/* ── 🥚 怪獸蛋：每位學生的蛋（顏色、眼睛依座號），能量到 25／50／80／100 換下一個樣子 ── */
+var EGG_NEED = [0, 25, 50, 80, 100], EGG_SORT = 'seat';
+function renderEgg(){
+  var S = D.students.slice(), cnt = [0, 0, 0, 0, 0];
+  S.forEach(function(s){ cnt[FX.monsterStage(s.total)]++; });
+  if (EGG_SORT === 'energy') S.sort(function(a, b){ return b.total - a.total || (Number(a.seat) || 0) - (Number(b.seat) || 0); });
+  else S.sort(function(a, b){ return (Number(a.seat) || 999) - (Number(b.seat) || 999); });
+  var demoSeat = (S[0] && Number(S[0].seat)) || 1;
+  var h = '<div class="card"><h3>🥚 小怪獸蛋孵化階段</h3><p class="muted" style="margin:0 0 12px">準時到校、作業與聯絡簿已交、老師加分都會累積能量。' +
+      '每位學生的顏色、眼睛和角依座號決定，全班幾乎每隻都不一樣。</p><div class="eggLegend">' +
+    EGG_NEED.map(function(n, i){
+      return '<div>' + FX.monster(n, demoSeat) + '<b>' + esc(FX.STAGES[i]) + '</b><span>能量 ' + n + (i < 4 ? '–' + (EGG_NEED[i + 1] - 1) : ' 以上') + '</span><br><span class="cnt">' + cnt[i] + ' 人</span></div>';
+    }).join('') + '</div></div>';
+  h += '<div class="eggBar"><span class="lab" style="font-weight:900">排序</span>' +
+    '<button class="btn' + (EGG_SORT === 'seat' ? ' pri' : '') + '" data-es="seat">依座號</button>' +
+    '<button class="btn' + (EGG_SORT === 'energy' ? ' pri' : '') + '" data-es="energy">能量高到低</button>' +
+    '<span class="muted">已孵化 ' + cnt[4] + ' / ' + S.length + ' 人</span></div>';
+  h += S.length ? '<div class="eggGrid">' + S.map(function(s, i){
+    var st = FX.monsterStage(s.total), e = Math.max(0, s.total);
+    var from = EGG_NEED[st], to = EGG_NEED[st + 1], pct = st >= 4 ? 100 : Math.round((e - from) / (to - from) * 100);
+    return '<div class="eggCard">' + FX.monster(s.total, Number(s.seat) || i) +
+      '<div class="who">' + esc(s.seat) + ' ' + esc(s.name) + '</div><div class="en">⚡ ' + s.total + '</div>' +
+      '<div class="st">' + esc(FX.STAGES[st]) + '</div><div class="pg"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' +
+      '<div class="nx">' + (st >= 4 ? '已孵化 🎉' : '再 ' + (to - e) + ' 點：' + esc(FX.STAGES[st + 1])) + '</div></div>';
+  }).join('') + '</div>' : '<p class="muted">還沒有學生名單</p>';
+  $('s-egg').innerHTML = h;
+  each('#s-egg [data-es]', function(b){ b.onclick = function(){ EGG_SORT = b.dataset.es; renderEgg(); }; });
+}
+var DASH_INFO = null;
+function dashLinks(){
+  if (!DASH_INFO) return '<span class="muted">更新後可直接開啟兩張表</span>';
+  return '<a class="btn" href="' + esc(DASH_INFO.dashUrl) + '" target="_blank" rel="noopener">開啟「儀表板」</a> ' +
+         '<a class="btn" href="' + esc(DASH_INFO.summUrl) + '" target="_blank" rel="noopener">開啟「統計彙整」</a> ' +
+         '<span class="muted">更新時間 ' + esc(DASH_INFO.time) + '</span>';
+}
+
+/* ── 匯入名單 ── */
+function renderRoster(){
+  if ($('s-roster').dataset.ready) { $('rosterList').innerHTML = rosterList(); return; }
+  $('s-roster').dataset.ready = 1;
+  $('s-roster').innerHTML =
+    '<div class="card"><h3>貼上學生名單</h3><p class="muted">每行一位學生：「座號、姓名、學生信箱」。可以從 Excel 或 Google 試算表直接複製貼上，也可以用逗號或空白隔開，順序不拘。第一行是標題也沒關係。' +
+    '<br>打卡、積分和作業紀錄都用信箱對應，換座號、移除再加回都不會影響紀錄。</p>' +
+    '<p class="muted" style="margin:0 0 6px">要記錄性別（分組男女平均用），在同一行加上「男」或「女」即可，例如：01 測試甲 男 s001@…；沒寫也可以，之後在下方名單直接選。</p>' +
+    '<textarea id="rText" placeholder="01	測試甲	男	s001@student.example.org&#10;29 測試乙 s029@student.example.org"></textarea>' +
+    '<div class="rMode"><label><input type="radio" name="rMode" value="merge" checked> <b>新增或更新</b> <span class="muted">保留目前名單；新的學生加入，同信箱的更新座號姓名（建議）</span></label>' +
+    '<label><input type="radio" name="rMode" value="replace"> <b>取代整份名單</b> <span class="muted">目前名單會被這次貼上的內容取代</span></label></div>' +
+    '<p><button class="btn pri" id="rGo">匯入名單</button></p><div class="err" id="rErr"></div></div>' +
+    '<div class="card"><h3>目前名單</h3><div id="rosterList"></div></div>';
+  $('rosterList').innerHTML = rosterList();
+  $('rosterList').onchange = function(ev){
+    var sel = ev.target.closest && ev.target.closest('.rG'); if (!sel) return;
+    call('setStudentGender', [sel.dataset.e, sel.value, CLASS_ID], function(x){ render(x); FX.toast('已更新性別'); });
+  };
+  $('rosterList').onclick = function(ev){
+    var b = ev.target.closest && ev.target.closest('.rDel'); if (!b) return;
+    if (!confirm('要把「' + b.dataset.n + '」從名單移除嗎？\n（打卡、積分、作業紀錄會保留，之後用同一個信箱加回會接上原紀錄）')) return;
+    call('removeStudent', [b.dataset.e, CLASS_ID], function(x){ render(x); FX.toast('已移除 ' + b.dataset.n); });
+  };
+  $('rGo').onclick = function(){
+    var t = $('rText').value; if (!t.trim()) { FX.toast('請先貼上名單', true); return; }
+    var mode = (document.querySelector('input[name="rMode"]:checked') || {}).value || 'merge';
+    if (mode === 'replace' && D.students.length && !confirm('會用這次貼上的內容取代目前的 ' + D.students.length + ' 位學生名單，確定嗎？')) return;
+    call('importRoster', [t, CLASS_ID, mode], function(x){
+      $('rErr').textContent = x.errors.length ? '以下幾行沒有匯入：\n' + x.errors.join('\n') : '';
+      if (!x.errors.length) $('rText').value = '';
+      render(x.data);
+      FX.toast(x.mode === 'replace' ? '已取代名單，共 ' + x.total + ' 位學生' : '新增 ' + x.added + ' 位、更新 ' + x.updated + ' 位，名單共 ' + x.total + ' 位');
+    });
+  };
+}
+function rosterList(){
+  if (!D.students.length) return '<p class="muted">還沒有學生</p>';
+  return '<p class="muted">共 ' + D.students.length + ' 位。要修改座號或姓名：在上方貼上同信箱的一行，用「新增或更新」匯入。</p>' +
+    '<div class="tbl"><table><tr><th>座號</th><th>姓名</th><th>性別</th><th>學生信箱</th><th></th></tr>' + D.students.map(function(s){
+    return '<tr><td>' + esc(s.seat) + '</td><td>' + esc(s.name) + '</td>' +
+      '<td><select class="rG" data-e="' + esc(s.email) + '" aria-label="' + esc(s.seat + ' ' + s.name) + ' 的性別" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px">' +
+        ['', '男', '女'].map(function(g){ return '<option value="' + g + '"' + ((s.gender || '') === g ? ' selected' : '') + '>' + (g || '—') + '</option>'; }).join('') + '</select></td>' +
+      '<td>' + esc(s.email) + '</td>' +
+      '<td style="text-align:right"><button class="btn rDel" data-e="' + esc(s.email) + '" data-n="' + esc(s.seat + ' ' + s.name) + '" style="padding:4px 10px;font-size:13px;color:var(--bad)">移除</button></td></tr>';
+  }).join('') + '</table></div>';
+}
+
+/* ── 設定 ── */
+function renderSettings(){
+  var h = '<div class="card"><h3>打卡設定</h3><div class="form">' + D.settings.map(function(s, i){
+      // 舊班級可能仍留有舊版「點名板模式」設定；保留試算表資料但不再提供切換介面。
+      if (s.key === '點名板模式') return '';
+      if (s.key === '黑板作業'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          '<option value="開啟"' + (s.value !== '關閉' ? ' selected' : '') + '>開啟：作業黑板＋每日作業＋作業繳交</option>' +
+          '<option value="關閉"' + (s.value === '關閉' ? ' selected' : '') + '>關閉：只做上課點名</option>' +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '黑板格子' || s.key === '收作業預設' || s.key === '點名板收作業'){
+        var opts = s.key === '黑板格子' ? [['關閉','關閉'],['開啟','開啟：每個字放進對齊的方格（像稿紙）']]
+          : s.key === '點名板收作業' ? [['點名＋收作業','點名＋收作業：點名時一起登記作業與聯絡簿'],['只點名','只點名：作業改在後台登記']]
+          : [['全部未交','全部未交：學生交了自己點掉'],['全部已交','全部已交：老師點未交的人']];
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          opts.map(function(o){ return '<option value="' + o[0] + '"' + (s.value === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '分組不能同組' || s.key === '分組要同組'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><textarea id="set' + i + '" data-k="' + esc(s.key) + '" rows="3" placeholder="' + (s.key === '分組不能同組' ? '3 15 22&#10;7 9' : '5 6') + '">' + esc(s.value) + '</textarea>' +
+          '<small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '考試時間表'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><textarea id="set' + i + '" data-k="' + esc(s.key) + '" rows="5" placeholder="國語 08:45-09:25&#10;數學 09:40-10:20&#10;自然 10:30-11:10">' + esc(s.value) + '</textarea>' +
+          '<small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '抽籤彩蛋'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          '<option value="關閉"' + (s.value !== '開啟' ? ' selected' : '') + '>關閉</option>' +
+          '<option value="開啟"' + (s.value === '開啟' ? ' selected' : '') + '>開啟：抽籤時偶爾出現彩蛋，隨機多加 1–3 分</option>' +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '每日聯絡簿'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          '<option value="開啟"' + (s.value !== '關閉' ? ' selected' : '') + '>開啟：每天點名時一起確認聯絡簿</option>' +
+          '<option value="關閉"' + (s.value === '關閉' ? ' selected' : '') + '>關閉：不登記聯絡簿</option>' +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '點名預設'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          '<option value="全班到校"' + (s.value !== '全部未到' ? ' selected' : '') + '>全班到校：老師點未到的人</option>' +
+          '<option value="全部未到"' + (s.value === '全部未到' ? ' selected' : '') + '>全部未到：老師點到校的人</option>' +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '黑板注音'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          ['關閉','開啟'].map(function(v){ return '<option value="' + v + '"' + (s.value === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      if (s.key === '學生打卡方式'){
+        return '<label for="set' + i + '">' + esc(s.key) + '</label><select id="set' + i + '" data-k="' + esc(s.key) + '">' +
+          '<option value="帳號登入"' + (s.value === '帳號登入' ? ' selected' : '') + '>學生使用學校帳號登入</option>' +
+          '<option value="教室點名板"' + (s.value === '教室點名板' ? ' selected' : '') + '>導師點名：老師在點名板或後台點名</option>' +
+          '</select><small>' + esc(s.note) + '</small>';
+      }
+      var type = /時間/.test(s.key) ? 'time' : (/加分/.test(s.key) ? 'number' : 'text');
+      return '<label for="set' + i + '">' + esc(s.key) + '</label><input id="set' + i + '" data-k="' + esc(s.key) + '" type="' + type + '" value="' + esc(s.value) + '">' +
+             '<small>' + esc(s.note) + '</small>';
+    }).join('') + '</div><p><button class="btn pri" id="sGo">儲存設定</button></p></div>';
+  h += '<div class="card"><h3>加減分項目</h3><p class="muted">圖示可以用表情符號；分數填負數就是扣分。</p><div id="bList">' +
+       D.behaviors.map(bRow).join('') + '</div><p><button class="btn" id="bAdd">＋ 新增項目</button> <button class="btn pri" id="bGo">儲存項目</button></p></div>';
+  h += ownerTools();
+  $('s-settings').innerHTML = h;
+  bindOwnerTools();
+  $('sGo').onclick = function(){
+    var o = {}; each('#s-settings .form input, #s-settings .form select, #s-settings .form textarea', function(i){ o[i.dataset.k] = i.value; });
+    call('saveSettings', [o, CLASS_ID], function(x){ render(x); FX.toast('設定已儲存'); });
+  };
+  $('bAdd').onclick = function(){ $('bList').insertAdjacentHTML('beforeend', bRow({ icon:'⭐', name:'', score:1 })); bindX(); };
+  $('bGo').onclick = function(){
+    var list = []; each('#bList .brow', function(r){ var q = r.querySelectorAll('input'); list.push({ icon:q[0].value, name:q[1].value.trim(), score:Number(q[2].value) }); });
+    call('saveBehaviors', [list, CLASS_ID], function(x){ render(x); FX.toast('加減分項目已儲存'); });
+  };
+  bindX();
+}
+/* ── 系統擁有者工具：分享給其他老師、重置本班資料 ── */
+var RESET_ITEMS = [
+  ['attendance', '出席紀錄', '打卡紀錄與出席總表的日期欄'],
+  ['points', '積分（能量）', '所有加減分與小怪獸蛋能量'],
+  ['homework', '作業與繳交', '每日作業、作業繳交表'],
+  ['roster', '學生名單', '名單，以及出席總表、作業繳交裡的學生列'],
+  ['settings', '設定', '打卡時間等設定恢復預設（保留班級名稱）'],
+];
+function ownerTools(){
+  var owner = D.isOwner, lockNote = owner ? '' : '<p class="muted">🔒 只有系統擁有者可以使用，你目前的帳號是 ' + esc(D.me) + '。</p>';
+  var si = D.shareInfo;
+  var h = '<div class="card"><h3>🔗 分享給其他老師</h3>' +
+    '<p class="muted">會建立一份<b>不含任何學生資料</b>的試算表副本（程式一起複製），只留一個空的班級與預設設定，並設為校內知道連結的老師可檢視。其他老師打開「複製連結」按「建立副本」，就有自己的一套系統。<b>原本的試算表不會被分享。</b></p>' + lockNote +
+    '<p><button class="btn pri" id="shareGo"' + (owner ? '' : ' disabled') + '>' + (si ? '重新建立分享範本' : '建立分享範本') + '</button></p>' +
+    '<div id="shareOut">' + shareBox(si) + '</div></div>';
+  h += '<div class="card" style="border:2px solid #c7d2fe"><h3>🎓 新學期</h3>' +
+    '<p class="muted">保留<b>所有班級、學生名單、各班設定（含考試時間表、分組規則等你自己填的設定）與加減分項目</b>；清空打卡、積分（怪獸蛋能量）、作業與聯絡簿紀錄。所有班級一起處理。</p>' + lockNote +
+    '<div class="resetList">' +
+      '<label><input type="radio" name="semMode" value="archive" checked' + (owner ? '' : ' disabled') + '> <b>封存舊學期，這份直接進入新學期（建議）</b> <span class="muted">先完整複製一份舊學期封存檔（所有紀錄都在裡面），再清空這份。網址、教室畫面書籤、QR Code 都不用換。</span></label>' +
+      '<label><input type="radio" name="semMode" value="new"' + (owner ? '' : ' disabled') + '> <b>另外產生新學期試算表</b> <span class="muted">這份不動；新檔案要另外部署，所有網址都會改變。</span></label>' +
+    '</div>' +
+    '<p><label for="semName">新檔案名稱（可留空自動命名）：</label><br><input id="semName" autocomplete="off" placeholder="例如：115 上學期 封存" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:340px;width:100%"' + (owner ? '' : ' disabled') + '></p>' +
+    '<p><label for="semOk">輸入「<b>新學期</b>」確認：</label><br><input id="semOk" autocomplete="off" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:260px;width:100%"' + (owner ? '' : ' disabled') + '></p>' +
+    '<p><button class="btn pri" id="semGo"' + (owner ? '' : ' disabled') + '>開始新學期</button></p><div id="semOut"></div></div>';
+  h += '<div class="card" style="border:2px solid #fecaca"><h3>♻️ 重置本班資料（' + esc(D.className) + '）</h3>' +
+    '<p class="muted">勾選要清除的資料。重置前會自動把受影響的工作表複製成<b>隱藏的備份工作表</b>（名稱「備份MMdd-HHmm …」），需要時可以從試算表取消隱藏找回。只影響目前這個班級。</p>' + lockNote +
+    '<div class="resetList">' + RESET_ITEMS.map(function(r){
+      return '<label><input type="checkbox" data-r="' + r[0] + '"' + (owner ? '' : ' disabled') + '> <b>' + r[1] + '</b> <span class="muted">' + r[2] + '</span></label>';
+    }).join('') + '</div>' +
+    '<p><label for="resetName">輸入班級名稱「<b>' + esc(D.className) + '</b>」確認：</label><br><input id="resetName" autocomplete="off" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:260px;width:100%"' + (owner ? '' : ' disabled') + '></p>' +
+    '<p><button class="btn" id="resetGo" style="background:var(--bad);border-color:var(--bad);color:#fff"' + (owner ? '' : ' disabled') + '>重置勾選的資料</button></p></div>';
+  return h;
+}
+function shareBox(si){
+  if (!si) return '';
+  return '<div class="shareBox"><div><b>範本</b>（' + esc(si.date) + '）：<a href="' + esc(si.url) + '" target="_blank" rel="noopener">開啟範本試算表</a></div>' +
+    '<div style="margin-top:6px"><b>給老師的複製連結：</b><code>' + esc(si.copyUrl) + '</code> <button class="btn" data-copy="' + esc(si.copyUrl) + '">複製連結</button></div>' +
+    (si.shared ? '<p class="muted">已設為校內知道連結的人可檢視。</p>' : '<p class="err">⚠️ 學校網域不允許自動設定共用，請到雲端硬碟對範本按「共用」→ 一般存取改成「知道連結的使用者（校內）可檢視」。</p>') +
+    '<p class="muted">收到連結的老師：按「建立副本」→ 試算表選單「🏫 打卡系統 → ① 初始化」→ Apps Script「部署 → 新增部署作業 → 網頁應用程式」。詳細步驟在範本的「使用說明」工作表。</p></div>';
+}
+function bindOwnerTools(){
+  each('#s-settings [data-copy]', function(b){ b.onclick = function(){ copyText(b.dataset.copy); }; });
+  if ($('semGo')) $('semGo').onclick = function(){
+    var mode = (document.querySelector('input[name="semMode"]:checked') || {}).value || 'archive';
+    if ($('semOk').value.trim() !== '新學期'){ FX.toast('請在確認欄輸入「新學期」', true); return; }
+    var msg = mode === 'archive'
+      ? '確定要開始新學期嗎？\n\n1. 先把目前的試算表完整複製成封存檔\n2. 再清空這份的打卡、積分、作業與聯絡簿紀錄（所有班級）\n\n學生名單、設定都會保留，網址不變。'
+      : '確定要另外產生一份新學期試算表嗎？\n（原本這份不動；新檔案要另外部署）';
+    if (!confirm(msg)) return;
+    var btn = this; btn.disabled = true; btn.textContent = '處理中…（約 20–60 秒）';
+    google.script.run.withSuccessHandler(function(r){
+      btn.textContent = '完成';
+      $('semOut').innerHTML = r.mode === 'archive'
+        ? '<div class="shareBox"><p><b>✅ 已進入新學期。</b>舊學期的完整紀錄在：<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a></p><p class="muted">頁面會重新整理。</p></div>'
+        : '<div class="shareBox"><p><b>✅ 新學期試算表已建立：</b><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a></p>' +
+          '<p class="muted">新檔案要部署才能用：打開它 → 擴充功能 → Apps Script → 部署 → 新增部署作業 → 網頁應用程式。部署完成後，點部署網址就是新的老師後台。</p></div>';
+      FX.toast(r.mode === 'archive' ? '已進入新學期，舊資料已封存' : '新學期試算表已建立');
+      if (r.mode === 'archive') setTimeout(function(){ load(); }, 1500);
+    }).withFailureHandler(function(e){
+      btn.disabled = false; btn.textContent = '開始新學期';
+      $('semOut').innerHTML = '<p class="err">⚠️ ' + esc(FX.errMsg(e)) + '</p><p class="muted">如果訊息提到權限（permission），請到 Apps Script 編輯器執行一次 authorizeShare 並按「允許」。</p>';
+    }).startNewSemester(mode, $('semName').value, $('semOk').value);
+  };
+  $('shareGo').onclick = function(){
+    if (!confirm('要建立一份不含學生資料的分享範本嗎？\n（會在你的雲端硬碟新增一個試算表副本）')) return;
+    this.disabled = true; this.textContent = '建立中…（約 10–30 秒）';
+    var btn = this;
+    google.script.run.withSuccessHandler(function(si){ D.shareInfo = si; renderSettings(); FX.toast('分享範本已建立，把「複製連結」傳給老師就可以了'); })
+      .withFailureHandler(function(e){
+        btn.disabled = false; btn.textContent = '重新建立分享範本';
+        $('shareOut').innerHTML = '<p class="err">⚠️ ' + esc(FX.errMsg(e)) + '</p><p class="muted">如果訊息提到權限（permission），請到 Apps Script 編輯器執行一次 authorizeShare 並按「允許」。</p>' + shareBox(D.shareInfo);
+      }).createShareTemplate();
+  };
+  $('resetGo').onclick = function(){
+    var parts = {}, names = [];
+    each('#s-settings .resetList input:checked', function(c){ parts[c.dataset.r] = true; names.push(c.parentNode.querySelector('b').textContent); });
+    if (!names.length){ FX.toast('請先勾選要重置的資料', true); return; }
+    var typed = $('resetName').value.trim();
+    if (typed !== D.className){ FX.toast('請輸入正確的班級名稱「' + D.className + '」', true); return; }
+    if (!confirm('確定要清除「' + D.className + '」的：' + names.join('、') + '？\n重置前會自動建立隱藏的備份工作表。')) return;
+    call('resetClassData', [CLASS_ID, parts, typed], function(x){
+      render(x);
+      FX.toast('已重置：' + x.resetDone.parts.join('、') + '（備份 ' + x.resetDone.backups.length + ' 張工作表）');
+    });
+  };
+}
+
+function bRow(b){ return '<div class="brow"><input value="' + esc(b.icon) + '"><input value="' + esc(b.name) + '" placeholder="項目名稱"><input type="number" value="' + b.score + '"><button class="x">✕</button></div>'; }
+function bindX(){ each('#bList .x', function(x){ x.onclick = function(){ x.parentNode.remove(); }; }); }
+
+if (INIT) render(INIT); else load();
+setInterval(function(){
+  var typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (D && !BUSY && !typing && TAB === 'today' && D.date === D.today) load(D.date);
+}, 30000);
+</script>
+</body>
+</html>

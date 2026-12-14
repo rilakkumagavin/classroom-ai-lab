@@ -1,0 +1,4 @@
+PRIVATE-settings.txt
+.clasp.json
+.env
+*.pem

@@ -1,9 +1,14 @@
 # 班務實驗室｜用 AI 打造學生打卡系統
 
-[進入六堂互動教學](https://rilakkumagavin.github.io/classroom-ai-lab/)
+[15 堂建置課](https://rilakkumagavin.github.io/classroom-ai-lab/) · [完整建置包](https://rilakkumagavin.github.io/classroom-ai-lab/classroom-v61.zip) · [黑板體驗](https://rilakkumagavin.github.io/classroom-ai-lab/classroom.html?mode=board)
 
-從導師早自習工作流程、設計提示詞、建立 Google Apps Script 練習版，到修改驗收、漏打卡案例和減量評估。
+本教材以班級打卡系統第 61 版為基礎。從空白試算表開始，完成教師後台、學生帳號、教室點名、作業與聯絡簿、能量及小怪獸、黑板工具、QR、統計與學期維護。
 
-網站為純靜態教材，進度與模擬結果只保留於瀏覽器。下載 Code.gs 和 Index.html.txt 後，依第三課將內容放入新試算表綁定的 Apps Script 專案。HTML 檔案名稱為 Index，執行 setup 後以本人權限測試。
+## 安裝
 
-這是四人單日練習版，只使用虛構資料。請勿用於正式點名或開放多人存取。完整版的掃碼功能作為課程案例介紹。
+1. 先讀 [建置手冊](v61/GUIDE.txt) 第 2 課。用新的試算表開啟綁定 Apps Script 專案，複製 v61/main 內 Code.gs 與五個同名 HTML 檔，設定台北時區，執行 setup，再部署網頁應用程式。
+2. 先用部署者帳號、僅限自己及 [虛構名單](v61/roster.txt) 操作。教師預設只有部署者，另可用 TEACHERS 設定共管名單。共管教師可存取所有班級。
+3. 免登入 QR 依第 11 課另建專案，使用同一套六個檔案。跨機構學生登入才需第 12 課與 v61/bridge。原校專用部署、金鑰及版本服務均未隨附。請勿上傳私鑰、班級名單、教室連結或指令碼屬性。
+4. 網站 classroom.html 為 Kiosk 介面搭配 demo.js 模擬資料，與正式試算表無連線。Google 端授權、登入與雲端寫入需由各校在部署環境驗收。
+
+原系統設計者：青溪國小資訊組 Gavin Huang
